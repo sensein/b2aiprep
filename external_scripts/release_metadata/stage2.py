@@ -103,16 +103,15 @@ def authors(path, ror_map=None):
 MESH_TERM = re.compile(r"([^;:]+?)\s*\((D\d{6})\)")
 
 
-def mesh_terms(about, cache_dir, problems):
-    """'MeSH: Voice (D014831); ...' -> DefinedTerm entities, each label checked against the stored NLM label (mesh/<code>.json)."""
+def mesh_terms(about, labels_file, problems):
+    """'MeSH: Voice (D014831); ...' -> DefinedTerm entities, each name checked against NLM's label (mesh_labels.json)."""
+    labels = json.loads(Path(labels_file).read_text()) if Path(labels_file).exists() else {}
     terms = []
     for name, code in MESH_TERM.findall(about):
         name = name.strip()
-        cached = Path(cache_dir) / f"{code}.json" if cache_dir else None
-        if cached and cached.exists():
-            labels = json.loads(cached.read_text())
-            if name not in labels:
-                problems.append(f"MeSH {code}: crate text says {name!r}, NLM says {labels}")
+        if code in labels:
+            if name != labels[code]:
+                problems.append(f"MeSH {code}: crate text says {name!r}, NLM says {labels[code]!r}")
         else:
             problems.append(
                 f"MeSH {code}: no stored NLM label to check {name!r} against (run fetch_mesh_labels.py)"
@@ -280,7 +279,7 @@ def build(cfg, crate, models_dir, stage1_dir):
         root[key] = v
 
     problems = []
-    terms = mesh_terms(root.get("about", ""), cfg["release_dir"] / "mesh", problems)
+    terms = mesh_terms(root.get("about", ""), cfg["release_dir"] / "mesh_labels.json", problems)
     if terms:
         root["about"] = [{"@id": t["@id"]} for t in terms]
 

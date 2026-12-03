@@ -38,7 +38,7 @@ Run the scripts from this folder (`external_scripts/release_metadata/`), with Py
 | `internal/` | scripts that made `crate_text/`, `authors.json` and the unreleased SHA-256s from internal files (inputs not public) |
 | `releases/<version>/crate_text/<crate>.json` | the crate's descriptive text: one value per field (null = not set), in the order the crate lists them |
 | `releases/<version>/authors.json` | authors in published order: given and family name, ORCID, department, institution |
-| `releases/<version>/mesh/<code>.json` | NLM label of each MeSH descriptor the crate text names (stage 2 checks names against it) |
+| `releases/<version>/mesh_labels.json` | NLM label of each MeSH descriptor the crate text names (stage 2 checks names against it) |
 | `releases/<version>/release.json` | the crates (version, host, base URL or Synapse snapshot, ID prefix, date), participant-folder layout, file descriptions, field-map ref |
 | `releases/<version>/software.json` | software (version, author, URL, PyPI file and checksum) and models (Hugging Face repo, revision and weight-file checksum, or a URL); each entry names the cohorts and tiers it applies to. `check_installed: true`: stage 1 warns if the package is installed where it runs at a different version (not installed is fine) |
 | `releases/<version>/provenance.json` | one computation per step of b2aiprep's `RELEASE.md` at the release tag, plus the unreleased inputs (with their SHA-256s); per-crate values are keyed by `<cohort>_<tier>`, cohort or tier |
@@ -126,7 +126,7 @@ Then redo the lookups (network; results are stored in the release folder):
 
 - `python -I fetch_pypi_hashes.py --release releases/<new> --cache-dir <dir>`;
 - `python -I fetch_model_hashes.py --release releases/<new>` (set `HF_TOKEN` for gated repositories);
-- `python -I fetch_mesh_labels.py --release releases/<new>` (writes `mesh/`);
+- `python -I fetch_mesh_labels.py --release releases/<new>` (writes `mesh_labels.json`);
 - `python -I ror_lookup.py --release releases/<new> --cache-dir <dir>`. Resolve everything under `unmatched` in
   `manual` and rerun.
 

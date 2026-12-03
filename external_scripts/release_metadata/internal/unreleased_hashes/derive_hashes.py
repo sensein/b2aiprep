@@ -1,4 +1,4 @@
-"""SHA-256 per unreleased crate entry, from the tree manifests written by hash_tree_job.sh (tree_checksums.py).
+"""SHA-256 per unreleased crate entry, from the tree manifests written by tree_checksums.py.
 
 Each entry's hash is the SHA-256 of a manifest file (header + one sorted row per file: path, size, SHA-256, MD5).
 Whole trees use the manifest tree_checksums.py wrote; subsets (feature files, quality metrics, one cohort's part of the
