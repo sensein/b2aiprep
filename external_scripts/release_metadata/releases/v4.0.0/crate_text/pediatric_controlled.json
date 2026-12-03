@@ -41,7 +41,7 @@
  "publisher": "Synapse (Sage Bionetworks)",
  "principalInvestigator": "Principal investigators of the Bridge2AI-Voice award (NIH OT2OD032720, as listed in NIH RePORTER): Yael E. Bensoussan (contact PI, University of South Florida), Jean-Christophe Bélisle-Pipon, David Dorr, Olivier Elemento, Satrajit Ghosh, Philip Payne, Maria E. Powell, Anaïs Rameau, Vardit Ravitsky, Alexandros Sigaras and Jennifer Siu.",
  "funder": "National Institutes of Health (NIH) Common Fund, Bridge2AI program: award OT2OD032720 (Bridge2AI: Voice as a Biomarker of Health); this work is funded through its supplement 3OT2OD032720-01S1 (NIH RePORTER 10858564).",
- "citation": "Bensoussan, Y., ... Ghosh, S. (2026). Bridge2AI-Voice Pediatric Dataset - Raw Audio Pediatric Dataset (version 2.0.0). Synapse. https://doi.org/10.7303/syn74341287.3",
+ "citation": "{authors} (2026). Bridge2AI-Voice Pediatric Dataset - Raw Audio Pediatric Dataset (version 2.0.0). Synapse. https://doi.org/10.7303/syn74341287.3",
  "associatedPublication": "",
  "contactEmail": "daco@b2ai-voice.org",
  "license": "Bridge2AI-Voice Data Transfer and Use Agreement (DTUA) with the University of South Florida Board of Trustees, non-commercial research only: https://www.synapse.org/Synapse:syn78054145.1 (LICENSE file; Synapse access requirement 9606869)",

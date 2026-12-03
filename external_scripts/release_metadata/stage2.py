@@ -9,6 +9,8 @@ labels, and writes <out>/<crate>/ro-crate-metadata.json, stage2_report.json and 
 - `author` = one Person per authors.json entry, in its order (name, ORCID, department and
   institution). An author who is also a provenance agent (same ORCID) is one entity: the author's name
   parts and affiliation are added to the agent's entry.
+- `citation`: the crate text's wording with `{authors}` filled from authors.json (APA 7: first 19 names,
+  "...", the last), the same list as the BibTeX `citeAs`; year, version and DOI are checked against the root.
 - UMBRELLA_CRATE_ID and CRATE_DEPOSIT_URL are filled from release.json (`umbrella_id`,
   `deposit_url`) when set; otherwise they stay as placeholders and the report lists them.
 
@@ -124,6 +126,50 @@ def mesh_terms(about, cache_dir, problems):
     return terms
 
 
+def initials(given):
+    """APA initials: "Yael E." -> "Y. E.", "Jean-Christophe" -> "J.-C."."""
+    return " ".join(
+        "-".join(f"{part[0]}." for part in word.split("-") if part)
+        for word in given.replace(".", " ").split()
+    )
+
+
+def apa_authors(people):
+    """Author list in APA 7 form, authors.json order: up to 20 names in full, else the first 19, "...", the last."""
+    names = [
+        (
+            f"{p['familyName']}, {initials(p['givenName'])}"
+            if p.get("familyName") and p.get("givenName")
+            else p.get("familyName") or p["name"]
+        )
+        for p in people
+    ]
+    if len(names) <= 1:
+        return "".join(names)
+    if len(names) <= 20:
+        return ", ".join(names[:-1]) + ", & " + names[-1]
+    return ", ".join(names[:19]) + ", ... " + names[-1]
+
+
+def fill_citation(value, root, people, problems):
+    """Fill {authors} in the crate text's citation(s) and check year, version and DOI against the root fields."""
+    one = isinstance(value, str)
+    out = []
+    for text in [value] if one else value:
+        text = text.replace("{authors}", apa_authors(people))
+        year = str(root.get("datePublished", ""))[:4]
+        doi = str(root.get("identifier", "")).replace("https://doi.org/", "")
+        for label, part in (
+            ("year", f"({year})"),
+            ("version", f"(version {root.get('version')})"),
+            ("DOI", doi),
+        ):
+            if part.strip("()") and part not in text:
+                problems.append(f"citation: no {label} {part!r} (from the root fields)")
+        out.append(text)
+    return out[0] if one else out
+
+
 def bibtex(root, people):
     """A BibTeX entry for the dataset, authors in workbook order as 'Family, Given' (rubric 1.d reads citeAs)."""
     names = [
@@ -237,6 +283,8 @@ def build(cfg, crate, models_dir, stage1_dir):
     people, orgs = authors(cfg["release_dir"] / "authors.json", ror_map)
     root["author"] = [{"@id": p["@id"]} for p in people]
     root["citeAs"] = bibtex(root, people)
+    if root.get("citation"):  # same author list as citeAs
+        root["citation"] = fill_citation(root["citation"], root, people, problems)
     by_key = {
         k: e["@id"]
         for k in cfg["provenance"].get("root_is_based_on", [])

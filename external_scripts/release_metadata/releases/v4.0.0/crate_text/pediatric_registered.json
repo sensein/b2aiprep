@@ -49,7 +49,7 @@
  "publisher": "PhysioNet (https://physionet.org/)",
  "principalInvestigator": "Principal investigators of the Bridge2AI-Voice award (NIH OT2OD032720, as listed in NIH RePORTER): Yael E. Bensoussan (contact PI, University of South Florida), Jean-Christophe Bélisle-Pipon, David Dorr, Olivier Elemento, Satrajit Ghosh, Philip Payne, Maria E. Powell, Anaïs Rameau, Vardit Ravitsky, Alexandros Sigaras and Jennifer Siu.",
  "funder": "National Institutes of Health (NIH) Common Fund, Bridge2AI program: award OT2OD032720 (Bridge2AI: Voice as a Biomarker of Health); this work is funded through its supplement 3OT2OD032720-01S1 (NIH RePORTER 10858564).",
- "citation": "Bensoussan, Y., ... Ghosh, S. (2026). Bridge2AI-Voice Pediatric Dataset (version 2.0.0). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/3ymv-t964",
+ "citation": "{authors} (2026). Bridge2AI-Voice Pediatric Dataset (version 2.0.0). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/3ymv-t964",
  "associatedPublication": "",
  "contactEmail": "satra@mit.edu",
  "license": "Bridge2AI Voice Registered Access License, Non-Commercial: https://physionet.org/content/b2ai-voice-pediatric/view-license/2.0.0/",

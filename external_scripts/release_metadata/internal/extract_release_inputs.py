@@ -22,6 +22,7 @@ import json
 import re
 from pathlib import Path
 
+AUTHOR_PART = re.compile(r"^.*? \((?=\d{4}\)\.)")  # "Name, A., ... Name, B. (" before "(YYYY)."
 ORCID = re.compile(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]")
 CRATES = {
     "AR": "adult_registered",
@@ -41,9 +42,15 @@ AUTHOR_COLUMNS = {
 def crate_text(answers):
     """crate -> {field: value} in the answers file's field order."""
     fields = json.loads(Path(answers).read_text())["fields"]
-    return {
+    out = {
         crate: {f["key"]: f["answers"].get(code) for f in fields} for code, crate in CRATES.items()
     }
+    for (
+        text
+    ) in out.values():  # stage 2 writes the author list (from authors.json) into the citation
+        if isinstance(text.get("citation"), str):
+            text["citation"] = AUTHOR_PART.sub("{authors} (", text["citation"], count=1)
+    return out
 
 
 def authors(xlsx):

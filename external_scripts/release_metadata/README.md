@@ -44,6 +44,7 @@ Run the scripts from this folder (`external_scripts/release_metadata/`), with Py
 | `releases/<version>/provenance.json` | one computation per step of b2aiprep's `RELEASE.md` at the release tag, plus the unreleased inputs (with their SHA-256s); per-crate values are keyed by `<cohort>_<tier>`, cohort or tier |
 | `releases/<version>/umbrella.json` | release-level name, description, keywords, license, access text |
 | `releases/<version>/ror_affiliations.json` | author institution → ROR organizations (from `ror_lookup.py`, reviewed) |
+| `releases/<version>/CHANGES.md` | how the crates this folder builds differ from the crates first deposited for that release |
 | `releases/<version>/built_with.json` | Python, package and tool versions that release's crates were built with |
 | `releases/<version>/stage1/<crate>/` | stage 1's public outputs (`entities.json`, `manifest.tsv.gz`, `recordings_by_task.tsv`, `report.json`, build record), written by `stage1.py build --store`; stage 2 and the umbrella read them by default |
 

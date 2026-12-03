@@ -45,7 +45,7 @@
  "publisher": "Synapse (Sage Bionetworks)",
  "principalInvestigator": "Principal investigators of the Bridge2AI-Voice award (NIH OT2OD032720, as listed in NIH RePORTER): Yael E. Bensoussan (contact PI, University of South Florida), Jean-Christophe Bélisle-Pipon, David Dorr, Olivier Elemento, Satrajit Ghosh, Philip Payne, Maria E. Powell, Anaïs Rameau, Vardit Ravitsky, Alexandros Sigaras and Jennifer Siu.",
  "funder": "National Institutes of Health (NIH) Common Fund, Bridge2AI program: award OT2OD032720 (Bridge2AI: Voice as a Biomarker of Health); this work is funded through its supplement 3OT2OD032720-01S1 (NIH RePORTER 10858564).",
- "citation": "Bensoussan, Y., ... Ghosh, S. (2026). Bridge2AI-Voice: An ethically-sourced, diverse voice dataset linked to health information - Raw Audio Adult Dataset (version 4.0.0). Synapse. https://doi.org/10.7303/syn74341293.3",
+ "citation": "{authors} (2026). Bridge2AI-Voice: An ethically-sourced, diverse voice dataset linked to health information - Raw Audio Adult Dataset (version 4.0.0). Synapse. https://doi.org/10.7303/syn74341293.3",
  "associatedPublication": "Rameau, A., ... Bensoussan, Y. (2024). Developing multi-disorder voice protocols: A team science approach involving clinical expertise, bioethics, standards, and DEI. Proc. Interspeech 2024, 1445-1449. https://doi.org/10.21437/Interspeech.2024-1926",
  "contactEmail": "daco@b2ai-voice.org",
  "license": "Bridge2AI-Voice Data Transfer and Use Agreement (DTUA) with the University of South Florida Board of Trustees: https://www.synapse.org/Synapse:syn78079244.1 (LICENSE file; Synapse access requirement 9606868)",
