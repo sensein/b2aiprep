@@ -13,12 +13,14 @@ The umbrella graph carries a copy of each part's root entity (hasPart emptied, `
 pointing at the part's file in the deposit), the shared authors, and the release root.
 
     python -I umbrella.py --release DIR --out DIR --deposit DIR [--stage1 DIR] [--fairscape-models DIR]
-        [--datasheets FAIRSCAPE_ARTIFACTS [--fairscape-cli FAIRSCAPE_CLI]]
+        [--datasheets FAIRSCAPE_ARTIFACTS [--no-review] [--fairscape-cli FAIRSCAPE_CLI]]
 
 --datasheets runs `fairscape-artifacts all --network` on the umbrella and every part and adds its outputs
 (ro-crate-datasheet.html, ro-crate-preview.html, ro-crate-evidence-graph.html/.json, ai-ready-review.html,
 ai-ready-presentation.json) to the deposit. --fairscape-cli also runs `fairscape-cli build datasheet` and keeps
-only its ro-crate-linkml.yaml. Run it only once the crate text is final: the datasheets
+only its ro-crate-linkml.yaml. --no-review leaves out the AI-Ready review (ai-ready-review.html,
+ai-ready-presentation.json and the datasheet's AI-Ready section); it then needs no network. Run it only once
+the crate text is final: the datasheets
 render that text. Each build runs on a scratch copy, and only the new files are copied back, so the crate files in
 the deposit are exactly what stages 1-2 and this script wrote. A crate that fails validation, or a staged file
 whose SHA-256 differs from its entity in the crate, stops the run before the deposit folder is touched. The build
@@ -64,13 +66,19 @@ ARTIFACT_FILES = [
 CLI_FILES = ["ro-crate-linkml.yaml"]
 
 
-def build_datasheets(artifacts, fairscape_cli, deposit, part_names):
+REVIEW_FILES = ["ai-ready-review.html", "ai-ready-presentation.json"]
+
+
+def build_datasheets(artifacts, fairscape_cli, deposit, part_names, review=True):
     """Build the human-readable files on a copy of the deposit; copy back only those outputs.
 
     fairscape-artifacts runs on the umbrella first and then on each part: the umbrella run also writes the parts'
     preview pages (linked to the umbrella datasheet), and each part's own run replaces them with pages linked to the
-    part's datasheet. --network lets the AI-Ready estimate check that DOIs and links resolve.
+    part's datasheet. --network lets the AI-Ready estimate check that DOIs and links resolve; without the review
+    (review=False) nothing needs the network.
     """
+    expected = [f for f in ARTIFACT_FILES if review or f not in REVIEW_FILES]
+    command = ["--network", "-q"] if review else ["--no-review", "-q"]
     with tempfile.TemporaryDirectory(dir=deposit.parent) as tmp:
         work = Path(tmp) / "deposit"
         shutil.copytree(deposit, work)
@@ -90,7 +98,7 @@ def build_datasheets(artifacts, fairscape_cli, deposit, part_names):
         for folder in folders:
             for attempt in range(3):
                 r = subprocess.run(
-                    [artifacts, "all", str(folder), "--network", "-q"],
+                    [artifacts, "all", str(folder), *command],
                     capture_output=True,
                     text=True,
                 )
@@ -98,7 +106,7 @@ def build_datasheets(artifacts, fairscape_cli, deposit, part_names):
                     sys.exit(f"fairscape-artifacts all failed in {folder.name}: {r.stderr[-500:]}")
                 failed = (
                     []
-                    if folder == work
+                    if folder == work or not review
                     else failed_pid_checks(folder / "ai-ready-presentation.json")
                 )
                 if not failed:
@@ -110,10 +118,10 @@ def build_datasheets(artifacts, fairscape_cli, deposit, part_names):
                     "that would show a FAIRness gate failure caused by the network"
                 )
         for folder in folders:
-            for f in ARTIFACT_FILES + (CLI_FILES if fairscape_cli else []):
+            for f in expected + (CLI_FILES if fairscape_cli else []):
                 if (folder / f).exists():
                     shutil.copy2(folder / f, deposit / folder.relative_to(work) / f)
-                elif f in ARTIFACT_FILES and not (
+                elif f in expected and not (
                     folder == work and f == "ro-crate-preview.html"
                 ):  # the umbrella has none
                     sys.exit(f"fairscape-artifacts wrote no {f} in {folder.name}")
@@ -192,6 +200,11 @@ def main():
         help="path to fairscape-artifacts; build datasheets, previews, evidence graphs and reviews (final text only)",
     )
     ap.add_argument(
+        "--no-review",
+        action="store_true",
+        help="with --datasheets: leave out the AI-Ready review (no grader run, no network)",
+    )
+    ap.add_argument(
         "--fairscape-cli",
         metavar="FAIRSCAPE_CLI",
         help="with --datasheets: also keep fairscape-cli's ro-crate-linkml.yaml",
@@ -199,6 +212,8 @@ def main():
     a = ap.parse_args()
     if a.fairscape_cli and not a.datasheets:
         ap.error("--fairscape-cli is only used with --datasheets")
+    if a.no_review and not a.datasheets:
+        ap.error("--no-review is only used with --datasheets")
     cfg = load_config(a.release)
     stage1 = a.stage1 or Path(a.release) / "stage1"
     u = json.loads((cfg["release_dir"] / "umbrella.json").read_text())
@@ -354,7 +369,13 @@ def main():
     status = "crates staged"
     if a.datasheets:
         try:
-            build_datasheets(a.datasheets, a.fairscape_cli, deposit, [n for n, _ in parts])
+            build_datasheets(
+                a.datasheets,
+                a.fairscape_cli,
+                deposit,
+                [n for n, _ in parts],
+                review=not a.no_review,
+            )
         except SystemExit as stop:
             write_build_record(
                 out / "umbrella_build_record.json",
@@ -365,7 +386,9 @@ def main():
             )
             raise
         print("datasheets built for", len(parts), "parts and the umbrella")
-        status = "crates staged; datasheets built"
+        status = "crates staged; datasheets built" + (
+            " without AI-Ready review" if a.no_review else ""
+        )
     write_build_record(
         out / "umbrella_build_record.json", "umbrella", vars(a), tools=tools(a), status=status
     )
@@ -376,10 +399,8 @@ def tools(a):
     """Command-line tools for the build record: (executable, package whose version is recorded)."""
     return {
         "fairscape-artifacts": (a.datasheets, "fairscape-artifacts"),
-        "AIreadiness-grader": (
-            a.datasheets,
-            "aireadiness-grader",
-        ),  # installed with fairscape-artifacts
+        # installed with fairscape-artifacts; not run with --no-review
+        "AIreadiness-grader": (None if a.no_review else a.datasheets, "aireadiness-grader"),
         "fairscape-cli": (a.fairscape_cli, "fairscape-cli"),
     }
 

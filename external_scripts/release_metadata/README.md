@@ -105,8 +105,8 @@ Below, `R=releases/v4.0.0` and `W` is a work folder outside the dataset trees.
 6. **Umbrella and deposit folder:**
    `python -I umbrella.py --release $R --out $W/out --stage1 $W/out --deposit $W/deposit`.
    With `--datasheets <fairscape-artifacts>` (and optionally `--fairscape-cli <fairscape-cli>`) it also writes each
-   crate's datasheet, preview, evidence graph and AI-Ready review. Those need the network, so only run this once
-   the crate text is final. A crate whose DOI checks fail is run up to 3 times in all.
+   crate's datasheet, preview, evidence graph and AI-Ready review. The review needs the network; `--no-review`
+   leaves it out. Only run this once the crate text is final. A crate whose DOI checks fail is run up to 3 times in all.
 
 Crate IDs: `ark:59853/b2ai-voice-<cohort>-<tier>-<version>`. Files the crates describe are named by their path
 relative to the crate's `ro-crate-metadata.json`. `UMBRELLA_CRATE_ID` stays a placeholder until `umbrella_id` is
