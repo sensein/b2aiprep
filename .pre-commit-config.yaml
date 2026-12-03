@@ -3,6 +3,10 @@
 ci:
     skip: [codespell]
 
+# generated outputs committed as written: the release RO-Crate builder's stored stage-1 outputs
+# (entities.json up to 1.5 MB, gzipped file manifests up to 7 MB)
+exclude: ^external_scripts/release_metadata/releases/[^/]+/stage1/
+
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0

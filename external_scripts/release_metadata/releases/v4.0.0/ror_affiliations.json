@@ -1,0 +1,302 @@
+{
+  "_about": "authors.json institution -> ROR organizations (ror_lookup.py; ROR 'chosen' matches only, plus `manual`). Review before use.",
+  "manual": {
+    "Baycrest Centre": {
+      "ror": "https://ror.org/00vd0rf02",
+      "name": "Baycrest Centre for Geriatric Care",
+      "score": "manual"
+    },
+    "Florida Atlantic University": {
+      "ror": "https://ror.org/05p8w6387",
+      "name": "Florida Atlantic University",
+      "score": "manual"
+    },
+    "Hennick Bridgepoint Hospital": {
+      "ror": "https://ror.org/01zeqwe54",
+      "name": "Bridgepoint Active Healthcare",
+      "score": "manual"
+    },
+    "Hospital for Sick Children": {
+      "ror": "https://ror.org/057q4rt57",
+      "name": "Hospital for Sick Children",
+      "score": "manual"
+    },
+    "Sinai Health": {
+      "ror": "https://ror.org/044790d95",
+      "name": "Sinai Health System",
+      "score": "manual"
+    },
+    "USF": {
+      "ror": "https://ror.org/032db5x82",
+      "name": "University of South Florida",
+      "score": "manual"
+    },
+    "USF Health Morsani College of Medicine": {
+      "ror": "https://ror.org/032db5x82",
+      "name": "University of South Florida",
+      "score": "manual"
+    },
+    "USF Morsani College of Medicine": {
+      "ror": "https://ror.org/032db5x82",
+      "name": "University of South Florida",
+      "score": "manual"
+    },
+    "Microsoft": {
+      "ror": "https://ror.org/04xhxg104",
+      "name": "Microsoft (Canada)",
+      "score": "manual"
+    },
+    "UT Health": {
+      "ror": "https://ror.org/03gds6c39",
+      "name": "The University of Texas Health Science Center at Houston",
+      "score": "manual"
+    }
+  },
+  "mapping": {
+    "Baycrest Centre": [
+      {
+        "ror": "https://ror.org/00vd0rf02",
+        "name": "Baycrest Centre for Geriatric Care",
+        "score": "manual"
+      }
+    ],
+    "Boston Children's Hospital": [
+      {
+        "ror": "https://ror.org/00dvg7y05",
+        "name": "Boston Children's Hospital",
+        "score": 1.0
+      }
+    ],
+    "Boston Children’s Hospital": [
+      {
+        "ror": "https://ror.org/00dvg7y05",
+        "name": "Boston Children's Hospital",
+        "score": 1.0
+      }
+    ],
+    "Dalhousie University": [
+      {
+        "ror": "https://ror.org/01e6qks80",
+        "name": "Dalhousie University",
+        "score": 1.0
+      }
+    ],
+    "Florida Atlantic University": [
+      {
+        "ror": "https://ror.org/05p8w6387",
+        "name": "Florida Atlantic University",
+        "score": "manual"
+      }
+    ],
+    "Hospital for Sick Children": [
+      {
+        "ror": "https://ror.org/057q4rt57",
+        "name": "Hospital for Sick Children",
+        "score": "manual"
+      }
+    ],
+    "Massachusetts Institute of Technology": [
+      {
+        "ror": "https://ror.org/042nb2s44",
+        "name": "Massachusetts Institute of Technology",
+        "score": 1.0
+      }
+    ],
+    "Microsoft": [
+      {
+        "ror": "https://ror.org/04xhxg104",
+        "name": "Microsoft (Canada)",
+        "score": "manual"
+      }
+    ],
+    "Oregon Health & Science University": [
+      {
+        "ror": "https://ror.org/009avj582",
+        "name": "Oregon Health & Science University",
+        "score": 1.0
+      }
+    ],
+    "SickKids": [
+      {
+        "ror": "https://ror.org/057q4rt57",
+        "name": "Hospital for Sick Children",
+        "score": 1.0
+      }
+    ],
+    "Simon Fraser University": [
+      {
+        "ror": "https://ror.org/0213rcc28",
+        "name": "Simon Fraser University",
+        "score": 1.0
+      }
+    ],
+    "Sinai Health": [
+      {
+        "ror": "https://ror.org/044790d95",
+        "name": "Sinai Health System",
+        "score": "manual"
+      }
+    ],
+    "The Hastings Center": [
+      {
+        "ror": "https://ror.org/02pmr4c75",
+        "name": "Hastings Center",
+        "score": 1.0
+      }
+    ],
+    "Trillium Health Partners and University of Toronto": [
+      {
+        "ror": "https://ror.org/03v6a2j28",
+        "name": "Trillium Health Centre",
+        "score": 1.0
+      },
+      {
+        "ror": "https://ror.org/03dbr7087",
+        "name": "University of Toronto",
+        "score": 1.0
+      }
+    ],
+    "USF": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": "manual"
+      }
+    ],
+    "USF Health Morsani College of Medicine": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": "manual"
+      }
+    ],
+    "USF Morsani College of Medicine": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": "manual"
+      }
+    ],
+    "UT Health": [
+      {
+        "ror": "https://ror.org/03gds6c39",
+        "name": "The University of Texas Health Science Center at Houston",
+        "score": "manual"
+      }
+    ],
+    "University of Central Florida": [
+      {
+        "ror": "https://ror.org/036nfer12",
+        "name": "University of Central Florida",
+        "score": 1.0
+      }
+    ],
+    "University of Florida": [
+      {
+        "ror": "https://ror.org/02y3ad647",
+        "name": "University of Florida",
+        "score": 1.0
+      }
+    ],
+    "University of Oxford": [
+      {
+        "ror": "https://ror.org/052gg0110",
+        "name": "University of Oxford",
+        "score": 1.0
+      }
+    ],
+    "University of South Florida": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": 1.0
+      }
+    ],
+    "University of South Florida Health": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": 1.0
+      }
+    ],
+    "University of South Florida Health Morsani College of Medicine": [
+      {
+        "ror": "https://ror.org/032db5x82",
+        "name": "University of South Florida",
+        "score": 1.0
+      }
+    ],
+    "University of Toronto": [
+      {
+        "ror": "https://ror.org/03dbr7087",
+        "name": "University of Toronto",
+        "score": 1.0
+      }
+    ],
+    "University of Toronto, Sinai Health, Hennick Bridgepoint Hospital": [
+      {
+        "ror": "https://ror.org/03dbr7087",
+        "name": "University of Toronto",
+        "score": 1.0
+      },
+      {
+        "ror": "https://ror.org/044790d95",
+        "name": "Sinai Health System",
+        "score": "manual"
+      },
+      {
+        "ror": "https://ror.org/01zeqwe54",
+        "name": "Bridgepoint Active Healthcare",
+        "score": "manual"
+      }
+    ],
+    "Vanderbilt University Medical Center": [
+      {
+        "ror": "https://ror.org/05dq2gs74",
+        "name": "Vanderbilt University Medical Center",
+        "score": 1.0
+      }
+    ],
+    "Vanderbilt University Medical Center; Vanderbilt University": [
+      {
+        "ror": "https://ror.org/05dq2gs74",
+        "name": "Vanderbilt University Medical Center",
+        "score": 1.0
+      },
+      {
+        "ror": "https://ror.org/02vm5rt34",
+        "name": "Vanderbilt University",
+        "score": 1.0
+      }
+    ],
+    "Washington University in St Louis": [
+      {
+        "ror": "https://ror.org/01yc7t268",
+        "name": "Washington University in St. Louis",
+        "score": 1.0
+      }
+    ],
+    "Washington University in St. Louis": [
+      {
+        "ror": "https://ror.org/01yc7t268",
+        "name": "Washington University in St. Louis",
+        "score": 1.0
+      }
+    ],
+    "Weill Cornell Medicine": [
+      {
+        "ror": "https://ror.org/02r109517",
+        "name": "Weill Cornell Medicine",
+        "score": 1.0
+      }
+    ],
+    "William Osler Health System": [
+      {
+        "ror": "https://ror.org/03d1xjg58",
+        "name": "William Osler Health System",
+        "score": 1.0
+      }
+    ]
+  },
+  "unmatched": []
+}

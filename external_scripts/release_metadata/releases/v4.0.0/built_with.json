@@ -1,0 +1,16 @@
+{
+ "about": "What the v4.0.0 crates (adult 4.0.0, pediatric 2.0.0) were built with, 2026-10-30 to 2026-11-19. Rebuild with these versions to reproduce the deposited ro-crate-metadata.json files exactly; a newer fairscape-models can change @context.",
+ "python": "3.12.13",
+ "packages": {
+  "fairscape-models": "1.2.6",
+  "pydantic": "2.12.5",
+  "pyarrow": "23.0.1",
+  "synapseclient": "4.12.0"
+ },
+ "field_map": "b2aiprep tag 4.0.0, src/b2aiprep/prepare/resources/bids_field_organization.csv",
+ "tools": {
+  "fairscape-artifacts": {"version": "0.2.0", "commit": "874a30b6f41e1a2b651153a2892302007ff5553e", "repository": "https://github.com/fairscape/fairscape_artifacts"},
+  "AIreadiness-grader": {"version": "0.5.0", "commit": "8ec086fb33a15f8f6c6a99ba4aed723aa0c9b379", "repository": "https://github.com/fairscape/AIreadiness-grader"},
+  "fairscape-cli": {"version": "1.2.11", "note": "only ro-crate-linkml.yaml is kept from it"}
+ }
+}

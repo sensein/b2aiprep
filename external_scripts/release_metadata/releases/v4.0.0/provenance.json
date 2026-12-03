@@ -1,0 +1,336 @@
+{
+  "_about": "Pipeline steps for the release crates, one per step of b2aiprep's RELEASE.md at the release tag. Step text is written once; per-release values sit in `release` and are filled into {placeholders}. Per-crate values: a dict keyed by '<cohort>_<tier>', cohort or tier (most specific wins). Manual reviews and data collection are not modelled as steps: they are described at the dataset level (crate_text/<crate>.json), and their outputs appear here only as inputs.",
+  "release": {
+    "b2aiprep": "4.0.0",
+    "release_doc": "https://github.com/sensein/b2aiprep/blob/4.0.0/RELEASE.md",
+    "whisper": "large-v3-turbo",
+    "dates": {
+      "redcap2bids": "2026-10-10/2026-10-14",
+      "features": "2026-09-18/2026-10-11",
+      "quality-control": "2026-10-11",
+      "recording-review": "2026-10-13",
+      "deidentify": "2026-10-14",
+      "bundle": "2026-10-14",
+      "documents": "2026-10-16"
+    },
+    "run_by": {
+      "release": "jordan-wilke",
+      "recording-review": "satrajit-ghosh"
+    }
+  },
+  "agents": {
+    "jordan-wilke": {
+      "@id": "https://orcid.org/0009-0000-8533-5173",
+      "@type": "Person",
+      "name": "Jordan Wilke",
+      "identifier": "https://orcid.org/0009-0000-8533-5173",
+      "affiliation": {
+        "@id": "https://ror.org/042nb2s44"
+      },
+      "department": "McGovern Institute for Brain Research"
+    },
+    "satrajit-ghosh": {
+      "@id": "https://orcid.org/0000-0002-5312-6729",
+      "@type": "Person",
+      "name": "Satrajit Ghosh",
+      "identifier": "https://orcid.org/0000-0002-5312-6729",
+      "affiliation": {
+        "@id": "https://ror.org/042nb2s44"
+      },
+      "department": "McGovern Institute for Brain Research"
+    },
+    "mit": {
+      "@id": "https://ror.org/042nb2s44",
+      "@type": "Organization",
+      "name": "Massachusetts Institute of Technology",
+      "identifier": "https://ror.org/042nb2s44"
+    }
+  },
+  "unreleased": [
+    {
+      "key": "redcap-export",
+      "name": "REDCap export (not released)",
+      "description": "The study's REDCap data export for this cohort: questionnaires, clinical forms and session records. Contains identifiers; not released. Adult: exported 2026-10-06, corrected 2026-10-15 (two cells); pediatric: exported 2026-10-06.",
+      "sha256": {
+        "adult": "a70d5c751245fd751eec6a64827b5827e916f9d3830f7c7e928eed80fb6f03f3",
+        "pediatric": "c35fa8d9966ddb342a8d07ab631009ac59ae552263413c5754e23f3a6d305f95"
+      },
+      "format": "text/csv",
+      "date": "2026-10-06"
+    },
+    {
+      "key": "source-audio",
+      "name": "Source voice recordings (not released)",
+      "description": "Voice recordings as exported from the collection platform. Not released. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "audio/wav",
+      "date": "2026-09-08",
+      "sha256": {
+        "adult": "657fd33de311439eebe2c151af18db5b4268e5422fdb039d490ee0b2e018a7cf",
+        "pediatric": "41d9cc878272c28898286c6de3d85fb7b53eb6e206212d11473b85b1b216a8c6"
+      }
+    },
+    {
+      "key": "release-configuration",
+      "name": "Release configuration (not released)",
+      "description": "Per-tier de-identification settings prepared by the Bridge2AI-Voice consortium: participant pseudonyms, participant allowlists, the field rules and reviewed values, the tasks to include and the recordings to remove. Not released: it contains original identifiers. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "application/json",
+      "date": "2026-10-15",
+      "sha256": {
+        "adult_registered": "0bd5edd362978708bbd6710cf27c45fd44d9cfa44594dad46c4dd98355aa0710",
+        "adult_controlled": "1bca16eecdf146a93502edf0a446dc2009008f7aa79309f4ed53c690f204becc",
+        "pediatric_registered": "8f1485b4cc75c838b786d894b5c667f8b6a5e595f0158ed1ad9d5a627b68c418",
+        "pediatric_controlled": "78b226bb80fde651baef4f4100c47436f80bc5ff78f49d15f33c6e7b9ef5380d"
+      }
+    },
+    {
+      "key": "recording-review-output",
+      "name": "Recording review output (not released)",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Per-recording quality annotations, consensus transcripts and review decisions from the recording review, with original identifiers. Not released; the annotation and transcript tables are released after de-identification. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "text/tab-separated-values",
+      "date": "2026-10-14",
+      "sha256": {
+        "adult": "cbb0522767b8e45f9d7dffac9004474232a1f99ac0d8ba6d36bf739fcec110aa"
+      }
+    },
+    {
+      "key": "bids-tree",
+      "name": "BIDS-like tree before de-identification (not released)",
+      "description": "BIDS-like tree written by redcap2bids: phenotype tables, per-session folders, 16 kHz 16-bit FLAC recordings and their sidecars, with shifted dates and original identifiers. Not released. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "text/tab-separated-values",
+      "date": "2026-10-10/2026-10-14",
+      "sha256": {
+        "adult": "305803d00a8ad3e735d944c5914ed9e01dbf5c85aac98ba99fc345fe7bf292e0",
+        "pediatric": "45d7132dd67727c240b428f85541c938ddc16eadfeee1852b27c744a3f7a26e1"
+      }
+    },
+    {
+      "key": "feature-files",
+      "name": "Per-recording feature files (not released)",
+      "tiers": [
+        "registered"
+      ],
+      "description": "One feature file (.pt) per recording, next to the recording in the BIDS-like tree. Not released; the bundle carries the de-identified features as tables. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "application/octet-stream",
+      "date": "2026-10-11",
+      "sha256": {
+        "adult": "a12df27d66dbf1a6edcbbc7eb74f261c209a9138a1ad2ec26dac7c86eedb0c59",
+        "pediatric": "4f6958bbf4868bedc7c2ba39864812e549dfcd0896bf3192af3c142eecc90a91"
+      }
+    },
+    {
+      "key": "quality-metrics",
+      "name": "Audio quality metrics before de-identification (not released)",
+      "description": "Per-recording audio quality metrics with original identifiers. Released after de-identification as audio_quality_metrics.tsv. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "text/tab-separated-values",
+      "date": "2026-10-11",
+      "sha256": {
+        "adult": "50ac47d9859b58eeac867371441b2294fcb53cd10de1318b272f55e6c64b44d6",
+        "pediatric": "357d34ee629bc4eebdfe5fd5047afd51c023272323e86347f8497801e5db9dd0"
+      }
+    },
+    {
+      "key": "deid-registered-tree",
+      "name": "De-identified registered tree (not released as a tree)",
+      "tiers": [
+        "registered"
+      ],
+      "description": "De-identified registered-access tree with per-recording features; its tables and features are packaged into the released bundle. Checksum: the SHA-256 is of an internal file manifest (path, size, SHA-256 and MD5 of every file in it), computed 2026-11-10; the manifest is not released because its paths carry original identifiers.",
+      "format": "text/tab-separated-values",
+      "date": "2026-10-14",
+      "sha256": {
+        "adult": "67ab719a5f455ec103f9325c95cfe053a60c54cee420f3583fbd32e2218abb91",
+        "pediatric": "da8e11ca0ffbc243d580bbe4cd62484aa41930ea6acde71164dc1382c114823e"
+      }
+    }
+  ],
+  "computations": [
+    {
+      "key": "redcap2bids",
+      "name": "RELEASE.md step 1: REDCap export to BIDS-like tree",
+      "date": "redcap2bids",
+      "description": "Converted the REDCap export into a BIDS-like tree with b2aiprep {b2aiprep}: one phenotype table per form, one folder per participant and session, and each recording resampled to 16 kHz mono and written as 16-bit FLAC with a sidecar. Dates were shifted per participant. See {release_doc}, step 1. Audio converted 2026-10-10; phenotype tables rebuilt 2026-10-14. RELEASE.md at 4.0.0 still describes WAV output; the code writes FLAC.",
+      "command": "b2aiprep-cli redcap2bids <redcap_export.csv> --outdir <bids_tree> --audiodir <source_audio> --sanitize_audio_format --supplement <remote_collection.csv> --date-shift-anchor <anchor> --date-shift-log <log>",
+      "software": [
+        "b2aiprep",
+        "senselab",
+        "soundfile"
+      ],
+      "uses": [
+        "redcap-export",
+        "source-audio"
+      ],
+      "produces": [
+        "bids-tree"
+      ]
+    },
+    {
+      "key": "features",
+      "name": "RELEASE.md step 2: acoustic features and transcripts",
+      "tiers": [
+        "registered"
+      ],
+      "date": "features",
+      "description": "Computed acoustic features (spectrogram, Mel spectrogram, MFCC, pitch, PPGs, SPARC, openSMILE and Praat static features) and Whisper {whisper} transcripts in each recording's language, one feature file per recording, with b2aiprep {b2aiprep} and senselab. See {release_doc}, step 2. Main run 2026-09-18; Spanish transcripts redone 2026-10-06; recordings changed by the FLAC conversion recomputed 2026-10-11.",
+      "command": "b2aiprep-cli generate-audio-features <bids_tree> <bids_tree> -t {whisper} --with_sensitive --validate",
+      "software": [
+        "b2aiprep",
+        "senselab",
+        "torchaudio",
+        "ppgs",
+        "sparc",
+        "opensmile",
+        "parselmouth"
+      ],
+      "uses": [
+        "bids-tree"
+      ],
+      "produces": [
+        "feature-files"
+      ],
+      "models": [
+        "whisper",
+        "ppgs-model",
+        "sparc-model",
+        "wavlm-large"
+      ]
+    },
+    {
+      "key": "quality-control",
+      "name": "RELEASE.md step 3: audio quality metrics",
+      "date": "quality-control",
+      "description": "Computed per-recording audio quality metrics (clipping, silence, signal-to-noise ratio, amplitude modulation) with b2aiprep {b2aiprep} and senselab. See {release_doc}, step 3.",
+      "command": "b2aiprep-cli run-quality-control-on-audios <bids_tree>",
+      "software": [
+        "b2aiprep",
+        "senselab"
+      ],
+      "uses": [
+        "bids-tree"
+      ],
+      "produces": [
+        "quality-metrics"
+      ]
+    },
+    {
+      "key": "recording-review",
+      "name": "Recording review (RELEASE.md step 6, files made by other tools)",
+      "cohorts": [
+        "adult"
+      ],
+      "date": "recording-review",
+      "run_by": "recording-review",
+      "description": "Reviewed recordings for task extent, quality and, where words beyond the task's text were transcribed, personal information, with senselab's triage workflow, then converted its output into the quality-annotation and consensus-transcript tables and the list of recordings to remove with b2aiprep's external_scripts/triage. See {release_doc}, step 6.",
+      "software": [
+        "senselab-review",
+        "b2aiprep"
+      ],
+      "uses": [
+        "bids-tree"
+      ],
+      "produces": [
+        "recording-review-output"
+      ],
+      "models": [
+        "crisperwhisper",
+        "qwen3-asr",
+        "pyannote-community-1",
+        "ast-audioset",
+        "hear",
+        "frcrn",
+        "gemma-reviewer",
+        "yamnet",
+        "squim-objective",
+        "ppgs-triage",
+        "ollama-clef",
+        "ollama-nimble"
+      ]
+    },
+    {
+      "key": "deidentify",
+      "name": "RELEASE.md step 4: de-identification",
+      "date": "deidentify",
+      "description": "De-identified the tree for this access tier with b2aiprep {b2aiprep} and the tier's release configuration: pseudonymous participant and session IDs, field-level release rules, and removal of the recordings on the removal list. See {release_doc}, step 4.",
+      "command": {
+        "registered": "b2aiprep-cli deidentify-bids-dataset <bids_tree> <deid_tree> <registered_config>",
+        "controlled": "b2aiprep-cli deidentify-bids-dataset <bids_tree> <deid_tree> <controlled_config> --skip_audio_features"
+      },
+      "software": [
+        "b2aiprep"
+      ],
+      "uses": [
+        "bids-tree",
+        "feature-files",
+        "quality-metrics",
+        "recording-review-output",
+        "release-configuration"
+      ],
+      "produces": {
+        "registered": [
+          "deid-registered-tree"
+        ],
+        "controlled": []
+      },
+      "generates": {
+        "controlled": [
+          ".*"
+        ]
+      }
+    },
+    {
+      "key": "bundle",
+      "name": "RELEASE.md step 5: feature bundle",
+      "tiers": [
+        "registered"
+      ],
+      "date": "bundle",
+      "description": "Packaged the de-identified registered tree into the bundle: the phenotype tables and one table per feature, with their data dictionaries, using b2aiprep {b2aiprep}. See {release_doc}, step 5.",
+      "command": "b2aiprep-cli create-bundled-dataset <deid_tree> <bundle>",
+      "software": [
+        "b2aiprep"
+      ],
+      "uses": [
+        "deid-registered-tree"
+      ],
+      "generates": {
+        "registered": [
+          "^(features|phenotype)/"
+        ]
+      }
+    },
+    {
+      "key": "documents",
+      "name": "RELEASE.md step 6: release documents and Data Explorer",
+      "date": "documents",
+      "description": "Replaced the generic top-level documents with the hand-edited versions kept in b2aiprep {b2aiprep} (release_docs/{b2aiprep}/) and built the Data Explorer page from the finished tree with external_scripts/data_explorer. See {release_doc}, step 6.",
+      "software": [
+        "b2aiprep"
+      ],
+      "uses": {
+        "registered": [
+          "deid-registered-tree"
+        ],
+        "controlled": []
+      },
+      "generates": {
+        "registered": [
+          "^README\\.md$",
+          "^data_explorer\\.html$"
+        ],
+        "controlled": [
+          "^README\\.md$",
+          "^CHANGES$",
+          "^LICENSE$",
+          "^dataset_description\\.json$",
+          "^data_explorer\\.html$"
+        ]
+      }
+    }
+  ],
+  "root_is_based_on": [
+    "redcap-export",
+    "source-audio"
+  ]
+}
