@@ -36,7 +36,9 @@ script selects them by path:
 - feature files: rows ending in `.pt`;
 - quality metrics: `audio_quality_metrics.tsv` and `.json` at the tree's root;
 - one cohort's part of the source audio: the source-audio export has one top-level folder per collection site,
-  and the pediatric cohort is the one site folder named in `SPEC`; the adult cohort is every other folder.
+  and the pediatric cohort is the site folder set in `PEDIATRIC_SITE_FOLDER`; the adult cohort is every other
+  folder. The script holds a placeholder there: set the real folder name locally before running, and don't
+  commit it.
 
 The REDCap export's SHA-256 is that of the export file itself (`sha256sum`).
 

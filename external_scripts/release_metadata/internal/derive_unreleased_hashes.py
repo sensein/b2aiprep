@@ -15,11 +15,16 @@ import json
 import sys
 from pathlib import Path
 
+# Top-level folder of the source-audio export that holds the pediatric site's audio; every other folder is adult.
+# Placeholder: set it to the real folder name (internal) before running. With the placeholder, no pediatric rows
+# match and the script exits.
+PEDIATRIC_SITE_FOLDER = "PEDIATRIC_SITE_FOLDER/"
+
 # entry key -> cohort -> (manifest name, row filter or None for the whole manifest)
 SPEC = {
     "source-audio": {
-        "adult": ("source_audio", lambda p: not p.startswith("SickKids/")),
-        "pediatric": ("source_audio", lambda p: p.startswith("SickKids/")),
+        "adult": ("source_audio", lambda p: not p.startswith(PEDIATRIC_SITE_FOLDER)),
+        "pediatric": ("source_audio", lambda p: p.startswith(PEDIATRIC_SITE_FOLDER)),
     },
     "bids-tree": {"adult": ("bids_adult", None), "pediatric": ("bids_pediatric", None)},
     "feature-files": {
