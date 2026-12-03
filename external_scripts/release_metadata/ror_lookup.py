@@ -1,9 +1,11 @@
 """Match the authors' institutions to ROR IDs and write ror_affiliations.json for review.
 
-Reads the release folder's authors.json. Each distinct `institution` text is split on ';', ' and ' and ',' when it names several
-institutions, and each part is sent to ROR's affiliation matcher
+Reads the release folder's authors.json. An institution text found in `manual` is used as a whole. Otherwise it is split
+on ';', ' and ' and ',' when it names several institutions, and each part is sent to ROR's affiliation matcher
 (https://api.ror.org/v2/organizations?affiliation=...). Only matches ROR marks `chosen` are kept;
-anything else is listed under `unmatched` for a person to resolve (add it to `manual` and rerun).
+anything else is listed under `unmatched` for a person to resolve (add it to `manual` and rerun). Texts split on the
+word "and" are listed under `split_on_and`: if one is a single institution ("... and Neck Surgery"), add the whole
+text to `manual`.
 Responses are cached in --cache-dir. stage2.py reads the reviewed file from the release folder.
 
     python -I ror_lookup.py --release DIR --cache-dir DIR
@@ -70,10 +72,16 @@ def main():
     path = a.release / "ror_affiliations.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
     manual = previous.get("manual", {})
-    mapping, unmatched = {}, []
+    mapping, unmatched, split_on_and = {}, [], []
     for cell in institutions(a.release / "authors.json"):
+        if manual.get(cell):  # the whole text resolved by hand: one organization or a list
+            mapping[cell] = manual[cell] if isinstance(manual[cell], list) else [manual[cell]]
+            continue
+        parts = parts_of(cell)
+        if len(parts) > 1 and re.search(r"\band\b", cell):
+            split_on_and.append(cell)
         orgs = []
-        for part in parts_of(cell):
+        for part in parts:
             m = manual.get(part) or ror_match(part, a.cache_dir)
             if m:
                 orgs.append(m)
@@ -88,6 +96,7 @@ def main():
         "manual": manual,
         "mapping": mapping,
         "unmatched": sorted(set(unmatched)),
+        "split_on_and": split_on_and,
     }
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     for cell, orgs in mapping.items():
@@ -96,6 +105,7 @@ def main():
             + ("; ".join(f"{o['name']} {o['ror'].rsplit('/', 1)[-1]}" for o in orgs) or "NONE")
         )
     print("unmatched:", out["unmatched"])
+    print("split on 'and' (check each is really several institutions):", out["split_on_and"])
 
 
 if __name__ == "__main__":
