@@ -9,8 +9,11 @@ labels, and writes <out>/<crate>/ro-crate-metadata.json, stage2_report.json and 
 - `author` = one Person per authors.json entry, in its order (name, ORCID, department and
   institution). An author who is also a provenance agent (same ORCID) is one entity: the author's name
   parts and affiliation are added to the agent's entry.
-- `citation`: the crate text's wording with `{authors}` filled from authors.json (APA 7: first 19 names,
-  "...", the last), the same list as the BibTeX `citeAs`; year, version and DOI are checked against the root.
+- `citation` and `citeAs`: a citation must name the authors its DOI's record names. Where the host publishes
+  a citation (PhysioNet), the crate text holds its citation and BibTeX verbatim and they are used as they are.
+  Otherwise `citation` is the crate text's wording with `{authors}` filled from authors.json (APA 7: first 19
+  names, "...", the last) and `citeAs` is BibTeX generated from authors.json. Either way, year, version and DOI
+  are checked against the root fields. The crate's `author` list is always authors.json.
 - UMBRELLA_CRATE_ID and CRATE_DEPOSIT_URL are filled from release.json (`umbrella_id`,
   `deposit_url`) when set; otherwise they stay as placeholders and the report lists them.
 
@@ -282,8 +285,13 @@ def build(cfg, crate, models_dir, stage1_dir):
     ror_map = json.loads(ror_file.read_text())["mapping"] if ror_file.exists() else {}
     people, orgs = authors(cfg["release_dir"] / "authors.json", ror_map)
     root["author"] = [{"@id": p["@id"]} for p in people]
-    root["citeAs"] = bibtex(root, people)
-    if root.get("citation"):  # same author list as citeAs
+    if root.get("citeAs"):  # the host's BibTeX, from the crate text
+        doi = str(root.get("identifier", "")).replace("https://doi.org/", "")
+        if doi and doi not in root["citeAs"]:
+            problems.append(f"citeAs: no DOI {doi!r} (from the root fields)")
+    else:
+        root["citeAs"] = bibtex(root, people)
+    if root.get("citation"):
         root["citation"] = fill_citation(root["citation"], root, people, problems)
     by_key = {
         k: e["@id"]

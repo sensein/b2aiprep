@@ -15,7 +15,8 @@ These are the only differences between the crates this folder builds now and the
 |---|---|---|---|
 | Authors who also ran release steps carry their name parts | all four and the umbrella (Jordan Wilke); the adult crates and the umbrella (Satrajit Ghosh) | the Person entity had only `name` | adds `givenName` and `familyName` from `authors.json` |
 | The recording-review PPG model, whose revision was not recorded, links to its repository | adult registered, adult controlled | `url` and `contentUrl` were Hugging Face revision paths built from the text "not recorded by the review run" | `https://huggingface.co/CameronChurchwell/ppgs` |
-| `citation` names the same authors as `citeAs` | all four, and the copies of their root entities in the umbrella | first and last author only: "Bensoussan, Y., ... Ghosh, S." | the first 19 authors of `authors.json`, "...", the last (APA 7), filled in by stage 2 from the `{authors}` slot in `crate_text/<crate>.json` |
+| Citations name the authors of the DOI they cite | all four, and the copies of their root entities in the umbrella | `citation`: first and last author only ("Bensoussan, Y., ... Ghosh, S."); `citeAs`: BibTeX with the 134 authors of `authors.json` in every crate | registered crates: PhysioNet's citation and BibTeX for the version, verbatim (PhysioNet's author list: 121 adult, 120 pediatric); controlled crates: the first 19 authors of `authors.json`, "...", the last (APA 7), and `citeAs` unchanged |
 
-The author list itself has not changed. It is the 134 authors of the Synapse DOI records, in the same order,
-with the spelling in `authors.json`.
+The crates' `author` list has not changed: the 134 authors of the Synapse DOI records, in the same order,
+with the spelling in `authors.json`. Only the citations of the PhysioNet datasets follow PhysioNet's list, so
+that each citation matches the DOI record it cites.

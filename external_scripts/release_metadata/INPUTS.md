@@ -20,6 +20,7 @@ steps) needs the released trees; see "Inputs that are not in the repository".
 | Input | What it represents | How it was made | Public |
 |---|---|---|---|
 | `crate_text/<crate>.json` | each crate's descriptive text: name, description, license, access conditions, ethics, funding, MeSH terms and the other root fields; one value per field, `null` = not set | reviewed by the release team field by field in an internal review file, then extracted with `internal/extract_release_inputs.py` (values only) | yes: every value is published in the crate |
+| `crate_text/<crate>.json` `citation`, `citeAs` (registered crates) | PhysioNet's citation and BibTeX for the dataset version, which name the authors of the DOI's record (PhysioNet's list) | copied verbatim from the PhysioNet version page ("When using this resource, please cite" and "Copy BibTeX") | yes |
 | `authors.json` | authors in published order: given and family name, ORCID, department, institution | extracted with `internal/extract_release_inputs.py` from the consortium's author workbook (five columns read; the workbook's e-mail column is never read) | yes |
 | `ror_affiliations.json` | author institution → ROR organizations | `ror_lookup.py` (ROR "chosen" matches), plus `manual` entries resolved by hand, then reviewed | yes |
 | `mesh/<code>.json` | NLM's label for each MeSH descriptor the crate text names; stage 2 checks the names against them | `fetch_mesh_labels.py` | yes |

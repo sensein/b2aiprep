@@ -8,7 +8,9 @@ five author columns, and writes into a release folder (releases/<version>/):
                            not set (no questions, evidence or notes)
   authors.json     authors in published order: given/family name, ORCID, department, institution (never e-mail)
 
-Run after every change to the review file or the author workbook, then rebuild the crates.
+Run after every change to the review file or the author workbook, then rebuild the crates. A crate text
+that already has `citeAs` (a host's citation and BibTeX, copied by hand from the host's page) keeps its
+`citation` and `citeAs`.
 
     python -I extract_release_inputs.py --answers REVIEW.json --authors-xlsx AUTHORS.xlsx --release DIR
 
@@ -87,9 +89,19 @@ def main():
     t, p = crate_text(a.answers), authors(a.authors_xlsx)
     (a.release / "crate_text").mkdir(exist_ok=True)
     for crate, text in t.items():
-        (a.release / "crate_text" / f"{crate}.json").write_text(
-            json.dumps(text, indent=1, ensure_ascii=False) + "\n"
-        )
+        path = a.release / "crate_text" / f"{crate}.json"
+        old = json.loads(path.read_text()) if path.exists() else {}
+        if old.get("citeAs"):  # a host's citation and BibTeX, copied by hand: kept as they are
+            text = {
+                k: v
+                for key, value in text.items()
+                for k, v in (
+                    [("citation", old.get("citation")), ("citeAs", old["citeAs"])]
+                    if key == "citation"
+                    else [(key, value)]
+                )
+            }
+        path.write_text(json.dumps(text, indent=1, ensure_ascii=False) + "\n")
     (a.release / "authors.json").write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n")
     print(
         f"crate_text/: {len(t)} crates, {len(next(iter(t.values())))} fields each; authors.json: {len(p['authors'])} authors, "
