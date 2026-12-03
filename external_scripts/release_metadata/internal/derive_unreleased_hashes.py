@@ -7,7 +7,7 @@ The manifests stay internal: some of their paths carry original participant iden
 entry -> crate key -> sha256, manifest name, file count, time hashed); copy the sha256 values into the
 `unreleased` entries of provenance.json. Keep OUT outside this repository: it names the internal manifest folder.
 
-    python -I derive_hashes.py MANIFEST_DIR OUT
+    python -I derive_unreleased_hashes.py MANIFEST_DIR OUT
 """
 
 import hashlib
@@ -60,7 +60,7 @@ def sha256(path):
 
 def main():
     if len(sys.argv) != 3:
-        sys.exit("usage: derive_hashes.py MANIFEST_DIR OUT")
+        sys.exit("usage: derive_unreleased_hashes.py MANIFEST_DIR OUT")
     mdir, out_path = Path(sys.argv[1]), Path(sys.argv[2])
     out = {"manifest_dir": str(mdir), "entries": {}}
     for key, per in SPEC.items():

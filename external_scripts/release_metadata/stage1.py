@@ -32,7 +32,6 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
-from importlib import metadata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -763,17 +762,6 @@ class Builder:
             # author: from software.json only (fetch_pypi_hashes.py fills it from PyPI), so the
             # crate does not depend on what happens to be installed where the builder runs
             author = (s.get("author") or "").strip() or None
-            # check_installed: if this package is installed here at another version, warn (the release
-            # environment and software.json disagree); not installed is normal and not checked
-            if s.get("check_installed"):
-                try:
-                    installed = metadata.version(s["dist"])
-                except metadata.PackageNotFoundError:
-                    installed = None
-                if installed is not None and installed != s["version"]:
-                    self.warnings.append(
-                        f"software {s['name']}: config {s['version']}, installed {installed}"
-                    )
             if not author:
                 self.warnings.append(
                     f"software {s['name']}: no author in software.json (fetch_pypi_hashes.py)"
@@ -923,11 +911,8 @@ def field_map_descriptions(cfg, table):
         for r in rows
         if r["schema_name"] == table and r["description"]
     }
-    for (
-        r
-    ) in (
-        rows
-    ):  # a column the table does not describe: the same column's description in another table
+    # a column the table does not describe: the same column's description in another table
+    for r in rows:
         if r["description"]:
             out.setdefault(r["column_name"], r["description"])
     return out
@@ -1038,8 +1023,8 @@ def stored_dir(release_dir, crate):
 
 def store_outputs(cfg, crate, out, args):
     """Copy the public stage-1 outputs into the release folder: entities.json, report.json,
-    recordings_by_task.tsv and manifest.tsv (as manifest.tsv.gz, byte-stable), plus a build record
-    without local paths. The Synapse snapshot and the full build record stay in the work folder.
+    recordings_by_task.tsv and manifest.tsv (as manifest.tsv.gz, byte-stable), plus the crate's build record
+    without local paths in <release>/stage1/build_records.json. The Synapse snapshot and the full build record stay in the work folder.
     """
     import gzip
     import shutil
@@ -1060,7 +1045,10 @@ def store_outputs(cfg, crate, out, args):
     keep = {"cmd", "crate", "validate", "store"}  # every other option is a local path
     record = build_record("stage1 build", {k: v for k, v in vars(args).items() if k in keep})
     record["packages"].pop("fairscape-models (imported from)", None)  # a local path
-    (dest / "stage1_build_record.json").write_text(json.dumps(record, indent=1) + "\n")
+    records_file = dest.parent / "build_records.json"  # one file for all crates: crate -> record
+    records = json.loads(records_file.read_text()) if records_file.exists() else {}
+    records[crate] = record
+    records_file.write_text(json.dumps(dict(sorted(records.items())), indent=1) + "\n")
     return dest
 
 
@@ -1076,9 +1064,8 @@ def read_manifest(folder):
     return None
 
 
-def validate(entities, models_dir=None):
-    """Validate each entity against fairscape-models (Dataset, Software, TabularSchema)."""
-    import_fairscape_models(models_dir)
+def model_for(e):
+    """The fairscape-models class an entity is validated against."""
     from fairscape_models.computation import Computation
     from fairscape_models.dataset import Dataset
     from fairscape_models.mlmodel import MLModel
@@ -1088,39 +1075,29 @@ def validate(entities, models_dir=None):
     from fairscape_models.schema.tabular import TabularSchema
     from fairscape_models.software import Software
 
+    t, schema_type = str(e["@type"]), e.get("EVI:schemaType")
+    if "Software" in t:
+        return Software
+    if "MLModel" in t:
+        return MLModel
+    if schema_type == "signal":
+        return SignalSchema
+    if schema_type == "json":
+        return Schema
+    if "Schema" in t:
+        return TabularSchema
+    if "Computation" in t:
+        return Computation
+    return {"Person": Person, "Organization": Organization}.get(t, Dataset)
+
+
+def validate(entities, models_dir=None):
+    """Validate each entity against fairscape-models (Dataset, Software, schemas, models, steps, agents)."""
+    import_fairscape_models(models_dir)
+
     errors = []
     for e in entities:
-        t = str(e["@type"])
-        st = e.get("EVI:schemaType")
-        model = (
-            Software
-            if "Software" in t
-            else (
-                MLModel
-                if "MLModel" in t
-                else (
-                    SignalSchema
-                    if st == "signal"
-                    else (
-                        Schema
-                        if st == "json"
-                        else (
-                            TabularSchema
-                            if "Schema" in t
-                            else (
-                                Computation
-                                if "Computation" in t
-                                else (
-                                    Person
-                                    if t == "Person"
-                                    else Organization if t == "Organization" else Dataset
-                                )
-                            )
-                        )
-                    )
-                )
-            )
-        )
+        model = model_for(e)
         probe = {
             k: v for k, v in e.items() if not (k == "isPartOf" and v == [{"@id": ROOT_PLACEHOLDER}])
         }

@@ -1,5 +1,5 @@
 {
-  "_about": "workbook institution cell -> ROR organizations (ror_lookup.py; ROR 'chosen' matches only, plus `manual`). Review before use.",
+  "_about": "authors.json institution -> ROR organizations (ror_lookup.py; ROR 'chosen' matches only, plus `manual`). Review before use.",
   "manual": {
     "Baycrest Centre": {
       "ror": "https://ror.org/00vd0rf02",

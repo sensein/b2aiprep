@@ -8,7 +8,6 @@
       "dist": "b2aiprep",
       "url": "https://github.com/sensein/b2aiprep/tree/4.0.0",
       "description": "Release pipeline for Bridge2AI-Voice: converts the REDCap export to a BIDS-like tree, de-identifies it per access tier and packages the feature bundle.",
-      "check_installed": false,
       "identifier": "https://doi.org/10.5281/zenodo.23500418",
       "content_url": "https://zenodo.org/records/23500418/files/sensein/b2aiprep-4.0.0.zip",
       "md5": "2e6d1ef3853a9a848cf5bd338e85230f"
@@ -21,7 +20,6 @@
       "dist": "senselab",
       "url": "https://pypi.org/project/senselab/1.3.1a29/",
       "description": "Speech and audio processing library used to compute the acoustic features and transcripts and to convert recordings to FLAC: version 1.3.1a29 (tag 1.3.1-alpha.29, commit bcf612c0dff51e876a4055ea25e852a160ccdb24; the PyPI release of this version holds the same source files). Later senselab versions are archived under the Zenodo concept DOI 10.5281/zenodo.23345888.",
-      "check_installed": true,
       "content_url": "https://files.pythonhosted.org/packages/f1/0b/a6f9bdb501aeb6f92efc56a6fbc26b4e3001c1bab8e4007877a1dd05b54f/senselab-1.3.1a29-py3-none-any.whl",
       "related_identifiers": [
         {
@@ -41,7 +39,6 @@
       "dist": "senselab",
       "url": "https://github.com/sensein/senselab/tree/93958bd497eaef57f24f858a5d655820e1cedc8f",
       "description": "senselab triage workflow, used for the adult recording review (quality annotations, consensus transcripts and the removal list). The per-recording stages ran on development builds 1.3.1a45.dev957 to 1.3.1a45.dev1620 (versions recorded per recording); the release tables were assembled at commit 93958bd497eaef57f24f858a5d655820e1cedc8f (before 1.4.0-alpha.0) on 2026-10-13. Later senselab versions are archived under the Zenodo concept DOI 10.5281/zenodo.23345888. SHA-256 and MD5 are of `git archive --format=tar --prefix=senselab-93958bd/ 93958bd497eaef57f24f858a5d655820e1cedc8f` (git 2.43.0, computed 2026-11-10).",
-      "check_installed": false,
       "cohorts": [
         "adult"
       ],
@@ -63,7 +60,6 @@
       "dist": "soundfile",
       "url": "https://pypi.org/project/soundfile/0.13.1/",
       "description": "Audio file library used to write the 16-bit FLAC recordings (the features were computed from the same audio).",
-      "check_installed": true,
       "pypi_file": "soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl",
       "content_url": "https://files.pythonhosted.org/packages/57/5e/70bdd9579b35003a489fc850b5047beeda26328053ebadc1fb60f320f7db/soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl",
       "sha256": "03267c4e493315294834a0870f31dbb3b28a95561b80b134f0bd3cf2d5f0e618"
@@ -76,7 +72,6 @@
       "dist": "torchaudio",
       "url": "https://pypi.org/project/torchaudio/2.8.0/",
       "description": "Audio library whose transforms compute the spectrogram, Mel spectrogram, MFCC and pitch features.",
-      "check_installed": true,
       "tiers": [
         "registered"
       ],
@@ -92,7 +87,6 @@
       "dist": "ppgs",
       "url": "https://pypi.org/project/ppgs/0.0.9/",
       "description": "Phonetic posteriorgram model used to compute the PPG features.",
-      "check_installed": true,
       "tiers": [
         "registered"
       ],
@@ -108,7 +102,6 @@
       "dist": "speech-articulatory-coding",
       "url": "https://pypi.org/project/speech-articulatory-coding/0.1.0/",
       "description": "Speech articulatory coding (SPARC) model used to compute the EMA, loudness, periodicity and pitch features.",
-      "check_installed": true,
       "tiers": [
         "registered"
       ],
@@ -124,7 +117,6 @@
       "dist": "opensmile",
       "url": "https://pypi.org/project/opensmile/2.6.0/",
       "description": "openSMILE audio feature extractor used for the static features (eGeMAPS functionals) in static_features.tsv.",
-      "check_installed": true,
       "tiers": [
         "registered"
       ],
@@ -140,7 +132,6 @@
       "dist": "praat-parselmouth",
       "url": "https://pypi.org/project/praat-parselmouth/0.4.7/",
       "description": "Python interface to Praat, used for the Praat voice measures in static_features.tsv.",
-      "check_installed": true,
       "tiers": [
         "registered"
       ],

@@ -147,6 +147,18 @@ def failed_pid_checks(presentation):
     ]
 
 
+def is_staged_deposit(folder, umbrella_name):
+    """True when folder holds an umbrella crate for this release (an earlier run's deposit), so it may be replaced.
+
+    The deposit folder carries only files to publish, so it is recognized by its own ro-crate-metadata.json.
+    """
+    try:
+        graph = json.loads((folder / "ro-crate-metadata.json").read_text())["@graph"]
+    except (OSError, ValueError, KeyError):
+        return False
+    return any(e.get("@type") == ROOT_TYPE and e.get("name") == umbrella_name for e in graph)
+
+
 def stage1_file(folder, name):
     """Bytes of one stage-1 output (manifest.tsv may be stored gzipped), or None when the part has none."""
     if name == "manifest.tsv":
@@ -333,13 +345,13 @@ def main():
         )
         return 1
 
-    marker = deposit / ".umbrella_staging"
     if deposit.exists():
-        if not marker.exists():
-            sys.exit(f"{deposit} exists and was not made by umbrella.py; not replacing it")
+        if not is_staged_deposit(deposit, u["name"]):
+            sys.exit(
+                f"{deposit} exists and is not an umbrella deposit for {u['name']!r}; not replacing it"
+            )
         shutil.rmtree(deposit)  # staging copy only: rebuilt from stage 2 outputs every run
     deposit.mkdir(parents=True)
-    marker.write_text("staging folder written by umbrella.py; rebuilt on every run\n")
     (deposit / "ro-crate-metadata.json").write_text(
         json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
     )
