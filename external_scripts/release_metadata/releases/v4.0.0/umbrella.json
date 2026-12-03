@@ -1,5 +1,4 @@
 {
-  "id": "UMBRELLA_CRATE_ID",
   "name": "Bridge2AI-Voice Data Release v4",
   "description": "Metadata for the four datasets of the Bridge2AI-Voice October 2026 release: the adult (version 4.0.0) and pediatric (version 2.0.0) feature datasets on PhysioNet (registered access), and the adult and pediatric audio datasets on Synapse (controlled access). Each dataset has its own RO-Crate describing its files and checksums, table schemas, processing steps, software and models, consent and ethics; this crate links the four. The package holds metadata only, with no recordings or phenotype values; the controlled crates list every released file by its pseudonymous path, as the Synapse project does. Access to each dataset is governed by that dataset's own terms. All four were produced by b2aiprep 4.0.0 following its RELEASE.md.",
   "keywords": [
@@ -22,7 +21,7 @@
   "publisher": "LibraData, University of Virginia Library",
   "contactEmail": "DACO@b2ai-voice.org",
   "datePublished": null,
-  "copy_from_answers": [
+  "copy_from_parts": [
     "funder",
     "principalInvestigator",
     "associatedPublication"

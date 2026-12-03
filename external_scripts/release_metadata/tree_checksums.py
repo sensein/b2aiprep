@@ -84,6 +84,7 @@ def main():
     out_dir = os.path.dirname(os.path.realpath(args.out))
     if out_dir == root or out_dir.startswith(root + os.sep):
         sys.exit("output must be outside the tree being checksummed")
+    os.makedirs(out_dir, exist_ok=True)
     started = datetime.now(timezone.utc)
     t0 = time.monotonic()
 

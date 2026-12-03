@@ -1,16 +1,18 @@
 """Stage 2 of the release RO-Crate builder: the root Dataset from the crate text, then the full crate.
 
-Reads stage 1's entities.json for one crate and, from the release folder, the crate's text
+Reads stage 1's entities.json for one crate (from --stage1 DIR, by default the outputs stored in the
+release folder, <release>/stage1/<crate>/) and, from the release folder, the crate's text
 (crate_text/<crate>.json: one value per field), the authors (authors.json), the ROR map and the MeSH
 labels, and writes <out>/<crate>/ro-crate-metadata.json, stage2_report.json and stage2_build_record.json.
 
 - Root @id = the crate's id_prefix; ROOT_CRATE_ID in stage 1 entities becomes that id.
 - `author` = one Person per authors.json entry, in its order (name, ORCID, department and
-  institution).
+  institution). An author who is also a provenance agent (same ORCID) is one entity: the author's name
+  parts and affiliation are added to the agent's entry.
 - UMBRELLA_CRATE_ID and CRATE_DEPOSIT_URL are filled from release.json (`umbrella_id`,
   `deposit_url`) when set; otherwise they stay as placeholders and the report lists them.
 
-    python -I stage2.py <crate> --release DIR --out DIR [--fairscape-models DIR]
+    python -I stage2.py <crate> --release DIR --out DIR [--stage1 DIR] [--fairscape-models DIR]
 """
 
 import argparse
@@ -28,24 +30,26 @@ from common import (  # noqa: E402
     slug,
     write_build_record,
 )
-from stage1 import DEPOSIT_PLACEHOLDER, ROOT_PLACEHOLDER  # noqa: E402
+from stage1 import DEPOSIT_PLACEHOLDER, ROOT_PLACEHOLDER, stored_dir  # noqa: E402
 
 UMBRELLA_PLACEHOLDER = "UMBRELLA_CRATE_ID"
 PENDING = re.compile(r"^\s*\(open question\)\s*$", re.I)
 CONTEXTUAL_TYPES = {"Person", "Organization", "DefinedTerm"}
-# answers that are generator instructions rather than values
+# crate-text fields the builder writes itself (from authors.json); their text in crate_text is not used
 GENERATED_FIELDS = {"author"}
 
 
 def authors(path, ror_map=None):
     """Person entities (and their ROR Organizations) from authors.json, in its order.
 
-    Each entry: given_name, family_name, orcid, department, institution (null when not known).
+    Each entry: given_name, family_name, orcid, department, institution (null when not known; blank
+    text counts as not known).
     """
     people, orgs = [], {}
     for w in json.loads(Path(path).read_text())["authors"]:
         given, family, dept, inst = (
-            w.get(k) for k in ("given_name", "family_name", "department", "institution")
+            (str(w.get(k)).strip() or None) if w.get(k) is not None else None
+            for k in ("given_name", "family_name", "department", "institution")
         )
         if given is None and family is None:
             continue
@@ -177,10 +181,31 @@ def placeholders_left(obj, names, found=None):
     return found
 
 
-def build(cfg, crate, models_dir):
+def merge_people(entities, people):
+    """Add each author's name parts and affiliation to an existing entity with the same @id (a provenance agent).
+
+    Fields the entity already has are kept; returns the authors that are not in entities yet.
+    """
+    by_id = {e["@id"]: e for e in entities}
+    new = []
+    for p in people:
+        e = by_id.get(p["@id"])
+        if e is None:
+            new.append(p)
+            continue
+        for k, v in p.items():
+            e.setdefault(k, v)
+    return new
+
+
+def build(cfg, crate, models_dir, stage1_dir):
     c = cfg["crates"][crate]
     out = Path(cfg["out_dir"]) / crate
-    entities = json.loads((out / "entities.json").read_text())
+    src = Path(stage1_dir) / crate / "entities.json"
+    if not src.exists():
+        sys.exit(f"no stage-1 entities for {crate}: {src}")
+    print(f"{crate}: stage-1 entities from {src}")
+    entities = json.loads(src.read_text())
     text_file = cfg["release_dir"] / "crate_text" / f"{crate}.json"
     if not text_file.exists():
         sys.exit(f"no crate text for {crate}: {text_file}")
@@ -220,8 +245,9 @@ def build(cfg, crate, models_dir):
     }
     if by_key:
         root["isBasedOn"] = [{"@id": i} for i in by_key.values()]
+    entities += merge_people(entities, people)
     known = {e["@id"] for e in entities}
-    entities += [p for p in people + orgs + terms if p["@id"] not in known]
+    entities += [x for x in orgs + terms if x["@id"] not in known]
     root["hasPart"] = [
         {"@id": e["@id"]}
         for e in entities
@@ -274,6 +300,7 @@ def build(cfg, crate, models_dir):
         }
     )
 
+    out.mkdir(parents=True, exist_ok=True)
     (out / "ro-crate-metadata.json").write_text(
         json.dumps(crate_doc, indent=1, ensure_ascii=False) + "\n"
     )
@@ -283,8 +310,8 @@ def build(cfg, crate, models_dir):
         "graph_entities": len(graph),
         "authors": len(people),
         "authors_with_orcid": sum(1 for p in people if "identifier" in p),
-        "answers_not_set": skipped,
-        "answers_pending": pending,
+        "fields_not_set": skipped,
+        "fields_pending": pending,
         "mesh_terms": len(terms),
         "problems": problems,
         "placeholders_left": placeholders_left(graph, mapping),
@@ -301,7 +328,18 @@ def main():
     ap.add_argument("crate")
     add_release_arg(ap)
     ap.add_argument(
-        "--out", required=True, type=Path, metavar="DIR", help="the work folder stage 1 wrote to"
+        "--out",
+        required=True,
+        type=Path,
+        metavar="DIR",
+        help="work folder; writes DIR/<crate>/ro-crate-metadata.json",
+    )
+    ap.add_argument(
+        "--stage1",
+        type=Path,
+        metavar="DIR",
+        help="folder with stage 1's <crate>/entities.json (default: the outputs stored in the release "
+        "folder, <release>/stage1); pass stage 1's --out after rebuilding stage 1",
     )
     ap.add_argument(
         "--fairscape-models",
@@ -314,12 +352,12 @@ def main():
     if a.crate not in cfg["crates"]:
         sys.exit(f"unknown crate {a.crate}")
     cfg["out_dir"] = a.out
-    r = build(cfg, a.crate, a.fairscape_models)
+    r = build(cfg, a.crate, a.fairscape_models, a.stage1 or stored_dir(a.release, a.crate).parent)
     write_build_record(a.out / a.crate / "stage2_build_record.json", "stage2", vars(a))
     print(
         f"{a.crate}: {r['graph_entities']} entities, {r['authors']} authors ({r['authors_with_orcid']} with ORCID), "
         f"placeholders left {r['placeholders_left']}, duplicate ids {len(r['duplicate_ids'])}, "
-        f"pending answers {r['answers_pending']}, dangling refs {len(r['dangling_local_refs'])}, MeSH terms {r['mesh_terms']}, validation errors {len(r['validation_errors'])}"
+        f"pending fields {r['fields_pending']}, dangling refs {len(r['dangling_local_refs'])}, MeSH terms {r['mesh_terms']}, validation errors {len(r['validation_errors'])}"
     )
     for line in r["validation_errors"][:12]:
         print("  " + line)

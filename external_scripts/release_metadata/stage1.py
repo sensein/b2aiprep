@@ -15,9 +15,13 @@ participant-folder layout, file descriptions, software, provenance) live in the 
 (--release releases/<version>); local locations are options. Files matching `restricted` are
 hashed elsewhere and never opened here.
 
+`build --store` also copies the public outputs (not the snapshot, not local paths) to
+<release>/stage1/<crate>/, which stage 2 and umbrella.py read by default, so the crates can be rebuilt
+from the repository alone.
+
     python -I stage1.py snapshot <crate> --release DIR --out DIR      # read-only Synapse query (needs SAGE_PAT)
     python -I stage1.py build <crate> --release DIR --tree DIR --manifest TSV --out DIR
-        [--sha256sums FILE] [--b2aiprep-repo DIR] [--validate [--fairscape-models DIR]]
+        [--sha256sums FILE] [--b2aiprep-repo DIR] [--validate [--fairscape-models DIR]] [--store]
 """
 
 import argparse
@@ -33,8 +37,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from common import (  # noqa: E402,F401
+from common import (  # noqa: E402
     add_release_arg,
+    build_record,
     import_fairscape_models,
     load_config,
     slug,
@@ -44,6 +49,9 @@ from common import (  # noqa: E402,F401
 ROOT_PLACEHOLDER = "ROOT_CRATE_ID"  # stage 2: root Dataset @id
 DEPOSIT_PLACEHOLDER = "CRATE_DEPOSIT_URL"  # stage 2: where manifest.tsv etc. are published
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+HF_REVISION = re.compile(r"[0-9a-f]{40}")  # a Hugging Face git commit
+# what `build --store` copies to <release>/stage1/<crate>/ (manifest.tsv gzipped); stage 2 and umbrella.py read it
+STORED_FILES = ("entities.json", "report.json", "recordings_by_task.tsv", "manifest.tsv")
 
 FORMATS = {
     ".tsv": "text/tab-separated-values",
@@ -572,7 +580,11 @@ class Builder:
                     "datePublished": self.c["date_published"],
                     "keywords": self.keywords(),
                     "format": file_format(rs[0]["path"]),
-                    "contentUrl": f"https://www.synapse.org/Synapse:{self.c['snapshot']}",
+                    "contentUrl": (
+                        f"https://www.synapse.org/Synapse:{self.c['snapshot']}"
+                        if self.c["host"] == "synapse"
+                        else self.c["base_url"]
+                    ),
                     "contentSize": human_size(total),
                     "sampleSize": len(rs),
                     "evi:fileCount": len(rs),
@@ -600,6 +612,8 @@ class Builder:
         }
         if spec["type"] == "signal":
             sidecars = groups.get("recording-sidecars", [])
+            if not sidecars:
+                sys.exit(f"{kind}: no recording sidecars to read the audio format from")
             with ThreadPoolExecutor(16) as ex:
                 meta = list(
                     ex.map(lambda r: json.loads((self.tree / r["path"]).read_text()), sidecars)
@@ -717,6 +731,15 @@ class Builder:
                 self.model_ids[m["key"]] = e["@id"]
                 self.entities.append(e)
                 continue
+            if not HF_REVISION.fullmatch(str(m["revision"])):
+                # no commit to pin (e.g. "not recorded"): link the repository, not a revision path
+                e["url"] = e["contentUrl"] = m.get("url") or f"https://huggingface.co/{m['repo']}"
+                self.warnings.append(
+                    f"model {m['name']}: revision {m['revision']!r} is not a commit; linked to the repository"
+                )
+                self.model_ids[m["key"]] = e["@id"]
+                self.entities.append(e)
+                continue
             e["url"] = f"https://huggingface.co/{m['repo']}/tree/{m['revision']}"
             e["contentUrl"] = (
                 f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/{m['file']}"
@@ -737,19 +760,20 @@ class Builder:
         for s in self.cfg["software"]:
             if not self.applies(s):
                 continue
-            # author: software.json (fetch_pypi_hashes.py fills it from PyPI), else the installed package
-            author, installed = s.get("author"), None
-            try:
-                md = metadata.metadata(s["dist"])
-                installed = md["Version"]
-                author = author or package_authors(md.get("Author"), md.get("Author-email"))
-            except metadata.PackageNotFoundError:
-                pass
-            # a different installed version means the config and the environment disagree; not installed is fine
-            if s.get("check_installed") and installed is not None and installed != s["version"]:
-                self.warnings.append(
-                    f"software {s['name']}: config {s['version']}, installed {installed}"
-                )
+            # author: from software.json only (fetch_pypi_hashes.py fills it from PyPI), so the
+            # crate does not depend on what happens to be installed where the builder runs
+            author = (s.get("author") or "").strip() or None
+            # check_installed: if this package is installed here at another version, warn (the release
+            # environment and software.json disagree); not installed is normal and not checked
+            if s.get("check_installed"):
+                try:
+                    installed = metadata.version(s["dist"])
+                except metadata.PackageNotFoundError:
+                    installed = None
+                if installed is not None and installed != s["version"]:
+                    self.warnings.append(
+                        f"software {s['name']}: config {s['version']}, installed {installed}"
+                    )
             if not author:
                 self.warnings.append(
                     f"software {s['name']}: no author in software.json (fetch_pypi_hashes.py)"
@@ -872,15 +896,6 @@ class Builder:
             o for o in prov["agents"].values() if o["@id"] in orgs
         ]:
             self.entities.append(dict(a))
-
-
-def package_authors(author, author_email):
-    """Names only: Author, else the names in Author-email ("Name <addr>, ..."); addresses are never copied."""
-    return (
-        author
-        or ", ".join(n.strip(' "') for n in re.findall(r"([^,<]+?)\s*<", author_email or ""))
-        or None
-    )
 
 
 def field_map_descriptions(cfg, table):
@@ -1016,6 +1031,51 @@ def write_outputs(b, rows):
     return out, report
 
 
+def stored_dir(release_dir, crate):
+    """Where `build --store` keeps a crate's public stage-1 outputs in the release folder."""
+    return Path(release_dir) / "stage1" / crate
+
+
+def store_outputs(cfg, crate, out, args):
+    """Copy the public stage-1 outputs into the release folder: entities.json, report.json,
+    recordings_by_task.tsv and manifest.tsv (as manifest.tsv.gz, byte-stable), plus a build record
+    without local paths. The Synapse snapshot and the full build record stay in the work folder.
+    """
+    import gzip
+    import shutil
+
+    dest = stored_dir(cfg["release_dir"], crate)
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in STORED_FILES:
+        target = dest / (name + ".gz" if name == "manifest.tsv" else name)
+        if not (out / name).exists():
+            target.unlink(missing_ok=True)
+            continue
+        if name == "manifest.tsv":
+            with open(out / name, "rb") as src, open(target, "wb") as raw:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
+                    shutil.copyfileobj(src, gz)
+        else:
+            shutil.copyfile(out / name, target)
+    keep = {"cmd", "crate", "validate", "store"}  # every other option is a local path
+    record = build_record("stage1 build", {k: v for k, v in vars(args).items() if k in keep})
+    record["packages"].pop("fairscape-models (imported from)", None)  # a local path
+    (dest / "stage1_build_record.json").write_text(json.dumps(record, indent=1) + "\n")
+    return dest
+
+
+def read_manifest(folder):
+    """manifest.tsv bytes from a stage-1 folder: the work folder's manifest.tsv or a stored manifest.tsv.gz."""
+    import gzip
+
+    folder = Path(folder)
+    if (folder / "manifest.tsv").exists():
+        return (folder / "manifest.tsv").read_bytes()
+    if (folder / "manifest.tsv.gz").exists():
+        return gzip.decompress((folder / "manifest.tsv.gz").read_bytes())
+    return None
+
+
 def validate(entities, models_dir=None):
     """Validate each entity against fairscape-models (Dataset, Software, TabularSchema)."""
     import_fairscape_models(models_dir)
@@ -1119,12 +1179,26 @@ def main():
                 "--fairscape-models",
                 type=Path,
                 metavar="DIR",
-                help="unpacked fairscape-models to use instead of the installed one",
+                help="with --validate: unpacked fairscape-models to use instead of the installed one",
+            )
+            p.add_argument(
+                "--store",
+                action="store_true",
+                help="also copy the public outputs to <release>/stage1/<crate>/, where stage 2 and "
+                "umbrella.py read them by default",
             )
     a = ap.parse_args()
     cfg = load_config(a.release)
     if a.crate not in cfg["crates"]:
         sys.exit(f"unknown crate {a.crate}; one of {', '.join(cfg['crates'])}")
+    host = cfg["crates"][a.crate]["host"]
+    if a.cmd == "snapshot" and host != "synapse":
+        ap.error(f"{a.crate} is hosted on {host}; snapshot is for Synapse crates")
+    if a.cmd == "build":
+        if a.fairscape_models and not a.validate:
+            ap.error("--fairscape-models is only used with --validate")
+        if a.sha256sums and host != "physionet":
+            ap.error(f"--sha256sums is for PhysioNet crates; {a.crate} is hosted on {host}")
     cfg["out_dir"] = a.out
     if a.cmd == "snapshot":
         return cmd_snapshot(cfg, a.crate)
@@ -1141,6 +1215,8 @@ def main():
     if a.validate:
         import_fairscape_models(a.fairscape_models)
     write_build_record(out / "stage1_build_record.json", "stage1 build", vars(a))
+    if a.store:
+        print(f"stored for stage 2: {store_outputs(cfg, a.crate, out, a)}")
     print(
         f"{a.crate}: {report['released_files']} files, entities {report['entities']}, "
         f"checksums {report['dataset_and_software_with_checksum']}, {len(report['warnings'])} warnings -> {out}"

@@ -3,6 +3,7 @@
 import json
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -10,6 +11,8 @@ from importlib import metadata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+HOSTS = ("physionet", "synapse")
 
 # Python packages whose installed versions go into every build record.
 RECORDED_PACKAGES = ("fairscape-models", "pydantic", "pyarrow", "synapseclient", "b2aiprep")
@@ -28,7 +31,21 @@ def load_config(release_dir):
     cfg["software"], cfg["models"] = sw["software"], sw.get("models", [])
     cfg["provenance"] = json.loads((release_dir / "provenance.json").read_text())
     cfg["release_dir"] = release_dir
+    for name, c in cfg["crates"].items():
+        if c.get("host") not in HOSTS:
+            sys.exit(
+                f"release.json: crate {name} has host {c.get('host')!r}; one of {', '.join(HOSTS)}"
+            )
     return cfg
+
+
+def package_authors(author, author_email):
+    """Names only: Author, else the names in Author-email ("Name <addr>, ..."); addresses are never copied."""
+    return (
+        author
+        or ", ".join(n.strip(' "') for n in re.findall(r"([^,<]+?)\s*<", author_email or ""))
+        or None
+    )
 
 
 def slug(text):
@@ -46,15 +63,24 @@ def add_release_arg(ap):
 
 
 def import_fairscape_models(models_dir=None):
-    """Make fairscape_models importable: an unpacked copy in models_dir, else the installed package."""
+    """Make fairscape_models importable: an unpacked copy in models_dir, else the installed package.
+
+    A models_dir that does not hold the package is an error, never a silent fallback to the installed one.
+    """
     if models_dir:
+        models_dir = Path(models_dir).resolve()
+        if not (models_dir / "fairscape_models" / "__init__.py").exists():
+            sys.exit(f"--fairscape-models {models_dir} has no fairscape_models/ package in it")
         sys.path.insert(0, str(models_dir))
     try:
-        import fairscape_models  # noqa: F401
+        import fairscape_models
     except ImportError:
         sys.exit(
             "fairscape-models is not installed (pip install -r requirements.txt) and no --fairscape-models DIR was given"
         )
+    where = Path(fairscape_models.__file__).resolve().parent
+    if models_dir and where.parent != models_dir:
+        sys.exit(f"fairscape_models was already imported from {where}, not from {models_dir}")
 
 
 def _git(*args):
@@ -63,18 +89,30 @@ def _git(*args):
 
 
 def _tool_version(executable, dist):
-    """Version (and git commit, if installed from git) of a command-line tool living in its own environment."""
+    """Version (and git commit, if installed from git) of a package in a command-line tool's own environment.
+
+    executable is the tool's path or command name; the environment's python is the one next to it. Never raises:
+    anything it cannot read is recorded as a note.
+    """
     if not executable:
         return None
-    python = Path(executable).resolve().parent / "python"
+    found = shutil.which(str(executable))
+    if not found:
+        return {"version": None, "note": f"{executable} not found"}
+    python = Path(found).resolve().parent / "python"
+    if not python.exists():
+        python = Path(found).parent / "python"  # a venv's bin/ symlink may resolve elsewhere
     code = (
         "import json,sys; from importlib import metadata as m; d=m.distribution(sys.argv[1]); "
         "u=json.loads(d.read_text('direct_url.json') or '{}'); "
         "print(json.dumps({'version': d.version, 'commit': (u.get('vcs_info') or {}).get('commit_id'), 'url': u.get('url')}))"
     )
-    r = subprocess.run([str(python), "-I", "-c", code, dist], capture_output=True, text=True)
+    try:
+        r = subprocess.run([str(python), "-I", "-c", code, dist], capture_output=True, text=True)
+    except OSError as e:
+        return {"version": None, "note": f"could not run {python.name} next to {executable}: {e}"}
     if r.returncode != 0:
-        return {"version": None, "note": "could not read package metadata"}
+        return {"version": None, "note": f"could not read {dist} package metadata"}
     info = json.loads(r.stdout)
     url = info.get("url") or ""
     if not info.get("commit") and url.startswith(
@@ -86,7 +124,10 @@ def _tool_version(executable, dist):
             ("remote", ["remote", "get-url", "origin"]),
             ("uncommitted_changes", ["status", "--porcelain"]),
         ):
-            g = subprocess.run(["git", "-C", src, *args], capture_output=True, text=True)
+            try:
+                g = subprocess.run(["git", "-C", src, *args], capture_output=True, text=True)
+            except OSError:
+                break
             if g.returncode == 0:
                 info[key] = (
                     bool(g.stdout.strip()) if key == "uncommitted_changes" else g.stdout.strip()
@@ -95,7 +136,7 @@ def _tool_version(executable, dist):
     return info
 
 
-def build_record(step, options, tools=None):
+def build_record(step, options, tools=None, status=None):
     """What one build step ran with: Python, package versions, this repo's commit, tool versions, the options."""
     packages = {}
     for dist in RECORDED_PACKAGES:
@@ -109,8 +150,16 @@ def build_record(step, options, tools=None):
         packages["fairscape-models (imported from)"] = str(Path(fairscape_models.__file__).parent)
     except ImportError:
         pass
-    dirty = _git("status", "--porcelain", "--", ".")
-    return {
+    # stored stage-1 outputs are written by builds, so they do not count as uncommitted changes to the builder
+    dirty = _git(
+        "status",
+        "--porcelain",
+        "--",
+        ".",
+        ":(exclude)releases/*/stage1",
+        ":(exclude)releases/*/stage1/**",
+    )
+    record = {
         "step": step,
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": sys.version.split()[0],
@@ -123,9 +172,12 @@ def build_record(step, options, tools=None):
         },
         "options": {k: str(v) if isinstance(v, Path) else v for k, v in options.items()},
     }
+    if status is not None:
+        record["status"] = status
+    return record
 
 
-def write_build_record(path, step, options, tools=None):
+def write_build_record(path, step, options, tools=None, status=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(build_record(step, options, tools), indent=1) + "\n")
+    path.write_text(json.dumps(build_record(step, options, tools, status), indent=1) + "\n")

@@ -1,7 +1,9 @@
 """Umbrella crate for one release: links the dataset crates and stages the deposit folder.
 
-Reads the release folder's umbrella.json (release-level text), each part's ro-crate-metadata.json from stage 2, and writes
-<deposit_dir>/ro-crate-metadata.json plus one folder per part with that part's crate files:
+Reads the release folder's umbrella.json (release-level text), each part's ro-crate-metadata.json from stage 2
+(--out), and each part's manifest.tsv and recordings_by_task.tsv from stage 1 (--stage1, by default the outputs
+stored in <release>/stage1/), and writes <deposit_dir>/ro-crate-metadata.json plus one folder per part with that
+part's crate files:
 
     <deposit_dir>/ro-crate-metadata.json              umbrella
     <deposit_dir>/<part>/ro-crate-metadata.json       dataset crate (as written by stage 2)
@@ -10,7 +12,7 @@ Reads the release folder's umbrella.json (release-level text), each part's ro-cr
 The umbrella graph carries a copy of each part's root entity (hasPart emptied, `ro-crate-metadata`
 pointing at the part's file in the deposit), the shared authors, and the release root.
 
-    python -I umbrella.py --release DIR --out DIR --deposit DIR [--fairscape-models DIR]
+    python -I umbrella.py --release DIR --out DIR --deposit DIR [--stage1 DIR] [--fairscape-models DIR]
         [--datasheets FAIRSCAPE_ARTIFACTS [--fairscape-cli FAIRSCAPE_CLI]]
 
 --datasheets runs `fairscape-artifacts all --network` on the umbrella and every part and adds its outputs
@@ -18,11 +20,14 @@ pointing at the part's file in the deposit), the shared authors, and the release
 ai-ready-presentation.json) to the deposit. --fairscape-cli also runs `fairscape-cli build datasheet` and keeps
 only its ro-crate-linkml.yaml. Run it only once the crate text is final: the datasheets
 render that text. Each build runs on a scratch copy, and only the new files are copied back, so the crate files in
-the deposit are exactly what stages 1-2 and this script wrote. The build record (versions of Python, packages and
-the two tools) goes to <out>/umbrella_build_record.json, outside the deposit.
+the deposit are exactly what stages 1-2 and this script wrote. A crate that fails validation, or a staged file
+whose SHA-256 differs from its entity in the crate, stops the run before the deposit folder is touched. The build
+record (versions of Python, packages, fairscape-artifacts, the AIreadiness-grader and fairscape-cli, and how the
+run ended) goes to <out>/umbrella_build_record.json, outside the deposit.
 """
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -38,10 +43,12 @@ from common import (  # noqa: E402
     load_config,
     write_build_record,
 )
+from stage1 import read_manifest  # noqa: E402
 from stage2 import UMBRELLA_PLACEHOLDER, fill, placeholders_left  # noqa: E402
 
 ROOT_TYPE = ["Dataset", "https://w3id.org/EVI#ROCrate"]
-PART_FILES = ["ro-crate-metadata.json", "manifest.tsv", "recordings_by_task.tsv"]
+# files of each part besides its ro-crate-metadata.json, staged from stage 1's outputs
+STAGE1_FILES = ["manifest.tsv", "recordings_by_task.tsv"]
 
 
 # fairscape-artifacts `all`: datasheet, entity preview, evidence graph and AI-Ready review (automated estimate).
@@ -132,6 +139,13 @@ def failed_pid_checks(presentation):
     ]
 
 
+def stage1_file(folder, name):
+    """Bytes of one stage-1 output (manifest.tsv may be stored gzipped), or None when the part has none."""
+    if name == "manifest.tsv":
+        return read_manifest(folder)
+    return (folder / name).read_bytes() if (folder / name).exists() else None
+
+
 def part_root(graph, root_id):
     return next(e for e in graph if e["@id"] == root_id)
 
@@ -150,7 +164,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     add_release_arg(ap)
     ap.add_argument(
-        "--out", required=True, type=Path, metavar="DIR", help="the work folder stages 1-2 wrote to"
+        "--out", required=True, type=Path, metavar="DIR", help="the work folder stage 2 wrote to"
+    )
+    ap.add_argument(
+        "--stage1",
+        type=Path,
+        metavar="DIR",
+        help="folder with stage 1's <crate>/manifest.tsv[.gz] and recordings_by_task.tsv (default: the outputs "
+        "stored in the release folder, <release>/stage1); pass stage 1's --out after rebuilding stage 1",
     )
     ap.add_argument(
         "--deposit",
@@ -176,18 +197,35 @@ def main():
         help="with --datasheets: also keep fairscape-cli's ro-crate-linkml.yaml",
     )
     a = ap.parse_args()
+    if a.fairscape_cli and not a.datasheets:
+        ap.error("--fairscape-cli is only used with --datasheets")
     cfg = load_config(a.release)
+    stage1 = a.stage1 or Path(a.release) / "stage1"
     u = json.loads((cfg["release_dir"] / "umbrella.json").read_text())
     umbrella_id = cfg.get("umbrella_id") or UMBRELLA_PLACEHOLDER
     out = a.out
     deposit = a.deposit
 
     parts, contextual = [], {}
+    staged, mismatched = {}, []
     for name in u["parts"]:
         c = cfg["crates"][name]
         graph = json.loads((out / name / "ro-crate-metadata.json").read_text())["@graph"]
         root = part_root(graph, c["id_prefix"])
         parts.append((name, root))
+        # each staged file must be the one the crate describes (same SHA-256 as its entity)
+        for f in STAGE1_FILES:
+            data = stage1_file(stage1 / name, f)
+            entity = next((e for e in graph if e.get("name") == f and e.get("sha256")), None)
+            if data is None and entity is None:
+                continue
+            if (
+                data is None
+                or entity is None
+                or hashlib.sha256(data).hexdigest() != entity["sha256"]
+            ):
+                mismatched.append(f"{name}/{f}")
+            staged[(name, f)] = data
         for e in graph:
             if e.get("@type") == "Person" and e["@id"] in {
                 x["@id"] for x in root.get("author", [])
@@ -222,7 +260,7 @@ def main():
         root["identifier"] = cfg["umbrella_id"]
     root["project_name"] = u["project_name"]
     root["organization_name"] = u["organization_name"]
-    for k in u["copy_from_answers"]:
+    for k in u["copy_from_parts"]:
         root[k] = shared([r.get(k) for _, r in parts if r.get(k) is not None], k)
     authors = [r["author"] for _, r in parts]
     if any(x != authors[0] for x in authors):
@@ -262,6 +300,24 @@ def main():
     except Exception as ex:  # pydantic ValidationError
         errors = [line for line in str(ex).splitlines() if line.strip()][:30]
 
+    print(f"stage-1 files from {stage1}")
+    if errors or mismatched:
+        for line in errors[:12]:
+            print("  " + line)
+        for m in mismatched:
+            print(
+                f"  {m}: missing, or not the file its crate entity describes (rerun stage 2 on these outputs)"
+            )
+        write_build_record(
+            out / "umbrella_build_record.json",
+            "umbrella",
+            vars(a),
+            tools=tools(a),
+            status=f"stopped: {len(errors)} validation errors, {len(mismatched)} staged-file mismatches; "
+            "deposit not touched",
+        )
+        return 1
+
     marker = deposit / ".umbrella_staging"
     if deposit.exists():
         if not marker.exists():
@@ -275,9 +331,13 @@ def main():
     copied = 0
     for name, _ in parts:
         (deposit / name).mkdir()
-        for f in PART_FILES:
-            if (out / name / f).exists():
-                shutil.copy2(out / name / f, deposit / name / f)
+        shutil.copy2(
+            out / name / "ro-crate-metadata.json", deposit / name / "ro-crate-metadata.json"
+        )
+        copied += 1
+        for f in STAGE1_FILES:
+            if staged.get((name, f)) is not None:
+                (deposit / name / f).write_bytes(staged[(name, f)])
                 copied += 1
     left = placeholders_left(graph, [UMBRELLA_PLACEHOLDER])
     for name, _ in parts:
@@ -289,25 +349,39 @@ def main():
             left[k] = left.get(k, 0) + n
     print(
         f"umbrella: {len(graph)} entities, {len(part_entities)} parts, {len(contextual)} people, {copied} part files staged in {deposit}; "
-        f"placeholders left {left}; validation errors {len(errors)}"
+        f"placeholders left {left}"
     )
-    for line in errors[:12]:
-        print("  " + line)
-    write_build_record(
-        out / "umbrella_build_record.json",
-        "umbrella",
-        vars(a),
-        tools={
-            "fairscape-artifacts": (a.datasheets, "fairscape-artifacts"),
-            "fairscape-cli": (a.fairscape_cli, "fairscape-cli"),
-        },
-    )
-    if errors:
-        return 1
+    status = "crates staged"
     if a.datasheets:
-        build_datasheets(a.datasheets, a.fairscape_cli, deposit, [n for n, _ in parts])
+        try:
+            build_datasheets(a.datasheets, a.fairscape_cli, deposit, [n for n, _ in parts])
+        except SystemExit as stop:
+            write_build_record(
+                out / "umbrella_build_record.json",
+                "umbrella",
+                vars(a),
+                tools=tools(a),
+                status=f"crates staged; datasheets failed: {stop.code}",
+            )
+            raise
         print("datasheets built for", len(parts), "parts and the umbrella")
+        status = "crates staged; datasheets built"
+    write_build_record(
+        out / "umbrella_build_record.json", "umbrella", vars(a), tools=tools(a), status=status
+    )
     return 0
+
+
+def tools(a):
+    """Command-line tools for the build record: (executable, package whose version is recorded)."""
+    return {
+        "fairscape-artifacts": (a.datasheets, "fairscape-artifacts"),
+        "AIreadiness-grader": (
+            a.datasheets,
+            "aireadiness-grader",
+        ),  # installed with fairscape-artifacts
+        "fairscape-cli": (a.fairscape_cli, "fairscape-cli"),
+    }
 
 
 if __name__ == "__main__":

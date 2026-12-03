@@ -25,9 +25,9 @@ from common import add_release_arg, slug  # noqa: E402
 def institutions(authors_json):
     return sorted(
         {
-            a["institution"]
+            str(a["institution"]).strip()
             for a in json.loads(authors_json.read_text())["authors"]
-            if a.get("institution")
+            if str(a.get("institution") or "").strip()
         }
     )
 

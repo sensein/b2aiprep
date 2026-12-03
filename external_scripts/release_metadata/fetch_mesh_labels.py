@@ -2,9 +2,10 @@
 
 Reads the `about` field of each crate_text/<crate>.json ("MeSH: Voice (D014831); ..."), asks
 https://id.nlm.nih.gov/mesh/lookup/label?resource=<code> once per descriptor, and writes the response to
-mesh/<code>.json in the release folder. Run once per release after the crate text is final.
+mesh/<code>.json in the release folder (where stage2.py reads it) once it parses as a list of labels.
+Run once per release after the crate text is final.
 
-    python -I fetch_mesh_labels.py --release DIR [--out DIR]
+    python -I fetch_mesh_labels.py --release DIR
 """
 
 import argparse
@@ -15,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import add_release_arg  # noqa: E402
 from stage2 import MESH_TERM  # noqa: E402
 
 
@@ -38,34 +40,29 @@ def lookup(code, attempts=4):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument(
-        "--release",
-        required=True,
-        type=Path,
-        metavar="DIR",
-        help="release config folder, e.g. releases/v4.0.0",
-    )
-    ap.add_argument(
-        "--out",
-        type=Path,
-        metavar="DIR",
-        help="where to write the labels (default: <release>/mesh)",
-    )
+    add_release_arg(ap)
     a = ap.parse_args()
     codes = {}
     for f in sorted((a.release / "crate_text").glob("*.json")):
         about = json.loads(f.read_text()).get("about") or ""
         for name, code in MESH_TERM.findall(about if isinstance(about, str) else ""):
             codes.setdefault(code, set()).add(name.strip())
-    out = a.out or a.release / "mesh"
+    out = a.release / "mesh"
     out.mkdir(parents=True, exist_ok=True)
     mismatches = []
     for n, code in enumerate(sorted(codes)):
         if n:
             time.sleep(1)  # one request a second
         data = lookup(code)
+        try:
+            labels = json.loads(data)
+        except ValueError:
+            labels = None
+        if not (isinstance(labels, list) and all(isinstance(x, str) for x in labels)):
+            sys.exit(
+                f"MeSH {code}: NLM answered {data[:120]!r}, not a list of labels; nothing written for it"
+            )
         (out / f"{code}.json").write_bytes(data)
-        labels = json.loads(data)
         for name in sorted(codes[code] - set(labels)):
             mismatches.append(f"{code}: crate text says {name!r}, NLM says {labels}")
     print(f"{len(codes)} MeSH descriptors -> {out}")

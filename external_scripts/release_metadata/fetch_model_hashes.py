@@ -2,9 +2,10 @@
 
 For each model with `repo`, a 40-character git `revision` and a `file`, asks
 https://huggingface.co/api/models/<repo>/paths-info/<revision> for the file's LFS object id, which is the
-SHA-256 of the file. Models with no single weight file, no fixed revision, or not on Hugging Face are
-skipped and listed. A value already in software.json that differs is reported and left unchanged unless
---replace is given. Set HF_TOKEN for gated repositories. Run once per release after editing software.json.
+SHA-256 of the file. Models without a weight file or not on Hugging Face are left alone; one whose
+revision is not a commit is printed as skipped. A value already in software.json that differs is reported
+and left unchanged unless --replace is given; a lookup that fails is reported and the other models are
+still filled. Set HF_TOKEN for gated repositories. Run once per release after editing software.json.
 
     python -I fetch_model_hashes.py --release DIR [--replace]
 """
@@ -16,6 +17,9 @@ import re
 import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import add_release_arg  # noqa: E402
 
 REVISION = re.compile(r"[0-9a-f]{40}")
 
@@ -37,13 +41,7 @@ def lfs_sha256(repo, revision, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument(
-        "--release",
-        required=True,
-        type=Path,
-        metavar="DIR",
-        help="release config folder, e.g. releases/v4.0.0",
-    )
+    add_release_arg(ap)
     ap.add_argument("--replace", action="store_true", help="overwrite a stored sha256 that differs")
     a = ap.parse_args()
     path = a.release / "software.json"
@@ -55,7 +53,14 @@ def main():
         if not REVISION.fullmatch(str(m.get("revision", ""))):
             skipped.append(f"{m['key']}: revision {m.get('revision')!r} is not a commit")
             continue
-        sha = lfs_sha256(m["repo"], m["revision"], m["file"])
+        try:
+            sha = lfs_sha256(m["repo"], m["revision"], m["file"])
+        except (
+            OSError,
+            ValueError,
+        ) as e:  # HTTPError (gated repo without HF_TOKEN), URLError, bad JSON
+            problems.append(f"{m['key']}: Hugging Face lookup failed ({e})")
+            continue
         if not sha:
             problems.append(f"{m['key']}: {m['file']} has no LFS object at {m['revision'][:12]}")
         elif m.get("sha256") and m["sha256"] != sha and not a.replace:
