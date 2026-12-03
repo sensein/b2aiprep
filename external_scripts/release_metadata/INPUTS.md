@@ -9,8 +9,14 @@ Stage 2 and `umbrella.py` read only files in this repository: the release folder
 stored in `stage1/<crate>/`. To fix the text, authors, keywords or formatting of a published crate:
 
 1. edit the file that holds it (table below);
-2. `python -I stage2.py <crate> --release releases/v4.0.0 --out <work>` for each crate you changed;
+2. `python -I stage2.py <crate> --release releases/v4.0.0 --out <work>` for **every** crate, changed or not: the
+   umbrella reads all four from `<work>`;
 3. `python -I umbrella.py --release releases/v4.0.0 --out <work> --deposit <deposit>`.
+
+`README.md` ("Changing a published crate without the data") has the full steps and what a good run prints. Two
+things to know before editing `crate_text/`: text shared by several crates is repeated in each crate's file, so a
+fix goes into every file that has it; and the files are extracted from an internal review file, so a change made
+only here is overwritten at the next extraction (make it in the review file too).
 
 Changing what stage 1 derives from the data (file lists, checksums, table schemas, software, models, processing
 steps) needs the released trees; see "Inputs that are not in the repository".
@@ -30,7 +36,7 @@ steps) needs the released trees; see "Inputs that are not in the repository".
 | `provenance.json` `computations` | one processing step per step of b2aiprep's `RELEASE.md` at the release tag: what it ran, with which software and models, on which inputs, producing which released files | written by hand from `RELEASE.md` and the release scripts | yes |
 | `provenance.json` `release` | release tag, date range of each step, who ran each step | dates from the release run logs; written by hand | yes |
 | `provenance.json` `agents` | the people (ORCID) and organization (ROR) that ran the steps | written by hand | yes |
-| `provenance.json` `unreleased` | inputs and intermediates that are not released (REDCap export, source audio, release configuration, recording-review output, the tree before de-identification, feature files, quality metrics, the de-identified registered tree), each with a SHA-256 | SHA-256 of the REDCap export file itself; for the others, SHA-256 of a checksum manifest of the internal tree, made with `internal/derive_unreleased_hashes.py` | the hashes are; the files and manifests are not (see `internal/`) |
+| `provenance.json` `unreleased` | inputs and intermediates that are not released (REDCap export, source audio, release configuration, recording-review output, the tree before de-identification, feature files, quality metrics, the de-identified registered tree), each with a SHA-256 | SHA-256 of the REDCap export file itself; for the others, SHA-256 of a checksum manifest of the internal tree, made with `internal/derive_unreleased_hashes.py` (`internal/README.md` says exactly what each hash covers) | the hashes are; the files and manifests are not (see `internal/`) |
 | `umbrella.json` | the umbrella crate's text: name, description, keywords, license, access, publisher, which fields it copies from the parts, which parts | written by the release team | yes |
 | `built_with.json` | Python, package and tool versions the deposited v4.0.0 crates were built with | from the build records of those runs | yes |
 | `stage1/<crate>/entities.json` | the crate's entities before stage 2: every released file (or, for the participant folders of controlled crates, the file groups), table schemas, software, models, steps | `stage1.py build --store` on the released tree | yes: all of it is published in the crate |

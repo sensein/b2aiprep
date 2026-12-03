@@ -233,6 +233,13 @@ def main():
     out = a.out
     deposit = a.deposit
 
+    missing = [n for n in u["parts"] if not (out / n / "ro-crate-metadata.json").is_file()]
+    if missing:
+        sys.exit(
+            f"no stage-2 crate in {out} for {', '.join(missing)}; "
+            "run stage2.py for every part crate with the same --out first"
+        )
+
     parts, contextual = [], {}
     staged, mismatched = {}, []
     for name in u["parts"]:

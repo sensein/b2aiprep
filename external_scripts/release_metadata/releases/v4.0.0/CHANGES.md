@@ -3,8 +3,9 @@
 ## First build (2026-10-30 to 2026-11-19)
 
 The first deposit folder: the four dataset crates and the umbrella crate, built with the versions in
-`built_with.json`. Commit `3c5efba` on the builder's first branch rebuilds those files byte for byte. That
-commit stores no stage-1 outputs, so running it needs the released trees.
+`built_with.json`. Commit `3c5efba`, the first commit of the builder (`feat/release-metadata-builder`, b2aiprep
+PR #376), rebuilds those files byte for byte. That commit stores no stage-1 outputs, so running it needs the
+released trees.
 
 ## This version (2026-12-03)
 

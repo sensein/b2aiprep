@@ -13,8 +13,8 @@ step. First used for the October 2026 release (adult 4.0.0, pediatric 2.0.0, b2a
 The code is release-independent. Everything that changes per release is in `releases/<version>/`: what differs
 between crates is in each crate's own text file (`crate_text/<crate>.json`) and the umbrella's `umbrella.json`;
 what the crates share (authors, software, models, pipeline steps) is defined once and tagged with the cohorts and
-tiers it applies to. Every local location (dataset tree, work folder) is a command-line option. The build reads no
-cache and needs no network, except for the optional datasheets.
+tiers it applies to. Every local location (dataset tree, work folder) is a command-line option. Building needs no
+network except for the Synapse snapshot query, the optional AI-Ready review and the lookups redone for a new release.
 
 **What needs the data.** Stage 1 reads the released trees, so rerunning it needs the dataset (PhysioNet credentialed
 access for registered crates; Synapse controlled access and a token for controlled crates). Its public outputs are
@@ -46,7 +46,8 @@ Run the scripts from this folder (`external_scripts/release_metadata/`), with Py
 | `releases/<version>/ror_affiliations.json` | author institution → ROR organizations (from `ror_lookup.py`, reviewed) |
 | `releases/<version>/CHANGES.md` | how the crates this folder builds differ from the crates first deposited for that release |
 | `releases/<version>/built_with.json` | Python, package and tool versions that release's crates were built with |
-| `releases/<version>/stage1/<crate>/` | stage 1's public outputs (`entities.json`, `manifest.tsv.gz`, `recordings_by_task.tsv`, `report.json`, build record), written by `stage1.py build --store`; stage 2 and the umbrella read them by default |
+| `releases/<version>/stage1/<crate>/` | stage 1's public outputs (`entities.json`, `manifest.tsv.gz`, `report.json`, and for controlled crates `recordings_by_task.tsv`), written by `stage1.py build --store`; stage 2 and the umbrella read them by default |
+| `releases/<version>/stage1/build_records.json` | per crate, what stage 1 ran with (local paths left out) |
 
 ## Environment
 
@@ -55,37 +56,61 @@ python -m venv <env> && <env>/bin/pip install -r requirements.txt
 ```
 
 Requirements are minimum versions: build with the newest available. Stage 1, stage 2 and `umbrella.py` each write
-a build record (`*_build_record.json`: Python, package versions, this repository's commit, options, and for the
-umbrella the datasheet tools and how the run ended), so the versions used are always on record. To reproduce a published crate exactly, use the versions in `releases/<version>/built_with.json`:
-a newer fairscape-models can change the crate's `@context`.
+a build record into the work folder (`*_build_record.json`: Python, package versions, this repository's commit,
+options, and for the umbrella the datasheet tools and how the run ended), so the versions used are always on record.
+To reproduce a published crate exactly, use the versions in `releases/<version>/built_with.json`: a newer
+fairscape-models can change the crate's `@context`.
 
 The field map is read with `git show <tag>:<path>` from the b2aiprep clone this folder sits in (or
 `--b2aiprep-repo`), so the clone needs the release tag (`git fetch --tags`).
 
 ## Placeholders
 
-Stage 1 writes three placeholders that stage 2 and the umbrella fill from `release.json`:
+Three placeholders are left in the crates until stage 2 or the umbrella fills them from `release.json`:
 
-| Placeholder | Filled with | When unset |
-|---|---|---|
-| `ROOT_CRATE_ID` | the crate's `id_prefix` | always set |
-| `CRATE_DEPOSIT_URL` | `deposit_url`; `""` means paths relative to the crate file (`manifest.tsv`) | stays, listed in `stage2_report.json` |
-| `UMBRELLA_CRATE_ID` | `umbrella_id` (the umbrella's DOI once it has one) | stays, listed in the reports |
+| Placeholder | Written by | Filled with | When unset |
+|---|---|---|---|
+| `ROOT_CRATE_ID` | stage 1 (entities that point to the crate's root) | the crate's `id_prefix` | always set |
+| `CRATE_DEPOSIT_URL` | stage 1 (URLs of `manifest.tsv` and `recordings_by_task.tsv`) | `deposit_url`; `""` means paths relative to the crate file | stays, listed in `stage2_report.json` |
+| `UMBRELLA_CRATE_ID` | `crate_text/<crate>.json` (`isPartOf`) | `umbrella_id`, the umbrella's DOI once it has one | stays, listed in the reports |
+
+While `umbrella_id` is `null`, each stage-2 summary line shows `placeholders left {'UMBRELLA_CRATE_ID': 1}` and
+`dangling refs 1`: both are that one reference. Any other dangling reference is an error to fix.
+`UMBRELLA_CRATE_ID` also becomes the umbrella's own `@id`.
+
+## Conventions
+
+Below, `R=releases/v4.0.0` (the release folder, relative to this folder) and `W` is a work folder outside this
+repository and outside the dataset trees, for example `W=~/crate-work`. Every command writes only under `$W`, except
+`stage1.py build --store` (writes `$R/stage1/`) and the lookup scripts of a new release (write into `$R`).
 
 ## Changing a published crate without the data
 
 1. Edit the release folder: `crate_text/<crate>.json` (text), `authors.json`, `umbrella.json`, `software.json` or
    `provenance.json` text fields. Changes to `software.json`/`provenance.json` reach the crates only through
    stage 1, so they need the data (next section).
-2. `python -I stage2.py <crate> --release $R --out $W/out` for each crate (reads `releases/<version>/stage1/<crate>/`).
+   - Text shared by several crates (license, funding, ethics, keywords and most other fields) is repeated in each
+     crate's file. A fix to shared text goes into every file that has it: `grep -l '<old text>' $R/crate_text/*.json`.
+   - `crate_text/` was extracted from an internal review file (`internal/README.md`). Make the same change there,
+     or the next extraction overwrites yours.
+2. Run stage 2 for **every** crate, changed or not: the umbrella reads all four from `$W/out`.
+   ```sh
+   for c in adult_registered pediatric_registered adult_controlled pediatric_controlled; do
+       python -I stage2.py $c --release $R --out $W/out
+   done
+   ```
+   Each prints a summary line and writes `$W/out/<crate>/stage2_report.json`. Expect `duplicate ids 0`,
+   `dangling refs 1` (see Placeholders) and `validation errors 0`; the report's `fields_not_set` lists the fields
+   that are `null` in the crate text.
 3. `python -I umbrella.py --release $R --out $W/out --deposit $W/deposit`. It checks that each staged
-   `manifest.tsv` and `recordings_by_task.tsv` has the SHA-256 its crate states.
+   `manifest.tsv` and `recordings_by_task.tsv` has the SHA-256 its crate states, and writes the deposit folder:
+   the umbrella's `ro-crate-metadata.json` and one folder per crate. `--deposit` must be a new folder or one an
+   earlier `umbrella.py` run wrote.
 4. Optionally the human-readable files: `umbrella.py ... --datasheets <fairscape-artifacts>`, or run
    `fairscape-artifacts all <crate folder> --network` yourself on a copy of the deposit.
+5. Record the change in `$R/CHANGES.md`.
 
 ## Building the crates of a published release
-
-Below, `R=releases/v4.0.0` and `W` is a work folder outside the dataset trees.
 
 1. **Get the dataset.** PhysioNet crates: the published version's files and its `SHA256SUMS.txt` (credentialed
    access). Synapse crates: the files of the DOI snapshot, and a Synapse personal access token in `SAGE_PAT`.
@@ -109,20 +134,29 @@ Below, `R=releases/v4.0.0` and `W` is a work folder outside the dataset trees.
    leaves it out. Only run this once the crate text is final. A crate whose DOI checks fail is run up to 3 times in all.
 
 Crate IDs: `ark:59853/b2ai-voice-<cohort>-<tier>-<version>`. Files the crates describe are named by their path
-relative to the crate's `ro-crate-metadata.json`. `UMBRELLA_CRATE_ID` stays a placeholder until `umbrella_id` is
-set in `release.json`.
+relative to the crate's `ro-crate-metadata.json`.
 
 ## Preparing a new release
 
-Copy `releases/<previous>/` to `releases/<new>/` and edit it:
+Copy `releases/<previous>/` to `releases/<new>/`. Delete from the copy what belongs to the previous release:
+`stage1/`, `CHANGES.md` and `built_with.json`. Then edit:
 
-- `release.json`: versions, Synapse snapshots, PhysioNet base URLs, ID prefixes, dates, field-map ref;
-- `crate_text/<crate>.json`: each crate's text; `authors.json`: the author list;
-- `software.json`: versions, PyPI file names, model revisions;
-- `provenance.json`: the `release` block (tag, dates, who ran each step) and any step that changed;
-- `umbrella.json`: name, description, version.
+- `release.json`: per crate `version`, `date_published`, `base_url` (PhysioNet) or `snapshot` (Synapse),
+  `id_prefix`; the `field_map` tag; `umbrella_id` back to `null`;
+- `crate_text/<crate>.json`: each crate's text (or re-extract it, `internal/README.md`); `authors.json`: the
+  author list;
+- `software.json`: one entry per package under `software` (`version`, `dist` = PyPI name, `pypi_file`) and per
+  model under `models` (`repo`, `revision` = Hugging Face commit, `file` = weight file); `cohorts`/`tiers` limit an
+  entry to some crates;
+- `provenance.json`: the `release` block (tag, dates, who ran each step), any step under `computations` that changed
+  (`uses`/`produces`/`generates` name the inputs and released files by `key` or path), and the `unreleased`
+  hashes (`internal/README.md`). `_about` at the top explains the per-crate keys;
+- `umbrella.json`: name, description, version, `parts`.
 
-Then redo the lookups (network; results are stored in the release folder):
+The v4.0.0 folder is the worked example of every file.
+
+Then redo the lookups. They need the network and write into the release folder, so work on the new folder, never
+on a published release's:
 
 - `python -I fetch_pypi_hashes.py --release releases/<new> --cache-dir <dir>`;
 - `python -I fetch_model_hashes.py --release releases/<new>` (set `HF_TOKEN` for gated repositories);
@@ -130,4 +164,12 @@ Then redo the lookups (network; results are stored in the release folder):
 - `python -I ror_lookup.py --release releases/<new> --cache-dir <dir>`. Resolve everything under `unmatched` in
   `manual` and rerun.
 
-Then build every crate from the data (above) with `stage1.py build --store`, and commit the release folder.
+Then:
+
+1. Build every crate from the data (above) with `stage1.py build --store`.
+2. Reserve the umbrella's DOI with the repository you will deposit to, set `umbrella_id` in `release.json`, and run
+   stage 2 and the umbrella again, so the crates point to the umbrella by its DOI.
+3. Write `built_with.json` by hand from the build records (`$W/out/<crate>/*_build_record.json`,
+   `$W/out/umbrella_build_record.json`)
+   and start `CHANGES.md` with the first build.
+4. Commit the release folder. After the deposit, record each later change in `CHANGES.md`.
