@@ -160,14 +160,17 @@ def fill_citation(value, root, people, problems):
     out = []
     for text in [value] if one else value:
         text = text.replace("{authors}", apa_authors(people))
-        year = str(root.get("datePublished", ""))[:4]
-        doi = str(root.get("identifier", "")).replace("https://doi.org/", "")
-        for label, part in (
-            ("year", f"({year})"),
-            ("version", f"(version {root.get('version')})"),
-            ("DOI", doi),
+        year = str(root.get("datePublished") or "")[:4]
+        version = root.get("version")
+        doi = str(root.get("identifier") or "").replace("https://doi.org/", "")
+        for label, value, part in (
+            ("year", year, f"({year})"),
+            ("version", version, f"(version {version})"),
+            ("DOI", doi, doi),
         ):
-            if part.strip("()") and part not in text:
+            if not value:
+                problems.append(f"citation: the root has no {label} to check it against")
+            elif part not in text:
                 problems.append(f"citation: no {label} {part!r} (from the root fields)")
         out.append(text)
     return out[0] if one else out

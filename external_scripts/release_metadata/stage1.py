@@ -500,7 +500,7 @@ class Builder:
                 continue
             parsed = dictionary_columns(self.tree / dict_rel)
             if parsed is None:
-                self.warnings.append(f"{dict_rel}: not a recognised data dictionary")
+                self.warnings.append(f"{dict_rel}: not a recognized data dictionary")
                 continue
             desc, cols = parsed
             restricted = self.is_restricted(r["path"])

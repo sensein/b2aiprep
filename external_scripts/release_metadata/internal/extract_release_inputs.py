@@ -92,15 +92,19 @@ def main():
         path = a.release / "crate_text" / f"{crate}.json"
         old = json.loads(path.read_text()) if path.exists() else {}
         if old.get("citeAs"):  # a host's citation and BibTeX, copied by hand: kept as they are
-            text = {
-                k: v
-                for key, value in text.items()
-                for k, v in (
-                    [("citation", old.get("citation")), ("citeAs", old["citeAs"])]
-                    if key == "citation"
-                    else [(key, value)]
-                )
-            }
+            kept = {"citation": old.get("citation"), "citeAs": old["citeAs"]}
+            merged = {}
+            for key, value in text.items():
+                if key == "citation":  # host values go where the citation sits
+                    merged.update(kept)
+                elif key != "citeAs":
+                    merged[key] = value
+            for (
+                key,
+                value,
+            ) in kept.items():  # the review file has no citation field: keep them anyway
+                merged.setdefault(key, value)
+            text = merged
         path.write_text(json.dumps(text, indent=1, ensure_ascii=False) + "\n")
     (a.release / "authors.json").write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n")
     print(

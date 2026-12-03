@@ -113,7 +113,10 @@ def _tool_version(executable, dist):
         return {"version": None, "note": f"could not run {python.name} next to {executable}: {e}"}
     if r.returncode != 0:
         return {"version": None, "note": f"could not read {dist} package metadata"}
-    info = json.loads(r.stdout)
+    try:
+        info = json.loads(r.stdout)
+    except ValueError:
+        return {"version": None, "note": f"unexpected output reading {dist} package metadata"}
     url = info.get("url") or ""
     if not info.get("commit") and url.startswith(
         "file://"
