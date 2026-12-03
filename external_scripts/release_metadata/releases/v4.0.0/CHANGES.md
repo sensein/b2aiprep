@@ -20,3 +20,7 @@ These are the only differences between the crates this folder builds now and the
 The crates' `author` list has not changed: the 134 authors of the Synapse DOI records, in the same order,
 with the spelling in `authors.json`. Only the citations of the PhysioNet datasets follow PhysioNet's list, so
 that each citation matches the DOI record it cites.
+
+Known difference: the Synapse DOI records spell one author "Payne, Phillip"; the author workbook and
+PhysioNet spell it "Payne, Philip", and so do the crates, including the controlled crates' citations. The
+Synapse records are to be corrected.
