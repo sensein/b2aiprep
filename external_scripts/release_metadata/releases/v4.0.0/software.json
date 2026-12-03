@@ -1,0 +1,389 @@
+{
+  "software": [
+    {
+      "key": "b2aiprep",
+      "name": "b2aiprep",
+      "author": "Rahul Brito, SenseIn Group",
+      "version": "4.0.0",
+      "dist": "b2aiprep",
+      "url": "https://github.com/sensein/b2aiprep/tree/4.0.0",
+      "description": "Release pipeline for Bridge2AI-Voice: converts the REDCap export to a BIDS-like tree, de-identifies it per access tier and packages the feature bundle.",
+      "check_installed": false,
+      "identifier": "https://doi.org/10.5281/zenodo.23500418",
+      "content_url": "https://zenodo.org/records/23500418/files/sensein/b2aiprep-4.0.0.zip",
+      "md5": "2e6d1ef3853a9a848cf5bd338e85230f"
+    },
+    {
+      "key": "senselab",
+      "name": "senselab",
+      "author": "Fabio Catania, Satra Ghosh",
+      "version": "1.3.1a29",
+      "dist": "senselab",
+      "url": "https://pypi.org/project/senselab/1.3.1a29/",
+      "description": "Speech and audio processing library used to compute the acoustic features and transcripts and to convert recordings to FLAC: version 1.3.1a29 (tag 1.3.1-alpha.29, commit bcf612c0dff51e876a4055ea25e852a160ccdb24; the PyPI release of this version holds the same source files). Later senselab versions are archived under the Zenodo concept DOI 10.5281/zenodo.23345888.",
+      "check_installed": true,
+      "content_url": "https://files.pythonhosted.org/packages/f1/0b/a6f9bdb501aeb6f92efc56a6fbc26b4e3001c1bab8e4007877a1dd05b54f/senselab-1.3.1a29-py3-none-any.whl",
+      "related_identifiers": [
+        {
+          "@id": "https://doi.org/10.5281/zenodo.23345888",
+          "relationType": "IsVersionOf"
+        }
+      ],
+      "pypi_file": "senselab-1.3.1a29-py3-none-any.whl",
+      "sha256": "5782fc5d39590f98abccaf1528613da0401f38e6d80cea996e7f5971b670d392",
+      "code_repository": "https://github.com/sensein/senselab/tree/1.3.1-alpha.29"
+    },
+    {
+      "key": "senselab-review",
+      "name": "senselab",
+      "author": "Fabio Catania, Satra Ghosh",
+      "version": "1.3.1-alpha.44-1733-g93958bd49",
+      "dist": "senselab",
+      "url": "https://github.com/sensein/senselab/tree/93958bd497eaef57f24f858a5d655820e1cedc8f",
+      "description": "senselab triage workflow, used for the adult recording review (quality annotations, consensus transcripts and the removal list). The per-recording stages ran on development builds 1.3.1a45.dev957 to 1.3.1a45.dev1620 (versions recorded per recording); the release tables were assembled at commit 93958bd497eaef57f24f858a5d655820e1cedc8f (before 1.4.0-alpha.0) on 2026-10-13. Later senselab versions are archived under the Zenodo concept DOI 10.5281/zenodo.23345888. SHA-256 and MD5 are of `git archive --format=tar --prefix=senselab-93958bd/ 93958bd497eaef57f24f858a5d655820e1cedc8f` (git 2.43.0, computed 2026-11-10).",
+      "check_installed": false,
+      "cohorts": [
+        "adult"
+      ],
+      "related_identifiers": [
+        {
+          "@id": "https://doi.org/10.5281/zenodo.23345888",
+          "relationType": "IsVersionOf"
+        }
+      ],
+      "code_repository": "https://github.com/sensein/senselab/tree/93958bd497eaef57f24f858a5d655820e1cedc8f",
+      "sha256": "44e2d44bdc97c775c08934cdb5f0fb51a3cd5b98d57a32b55152129125189fcb",
+      "md5": "a70b5a56c80046613eb071d58deeb38b"
+    },
+    {
+      "key": "soundfile",
+      "name": "soundfile",
+      "author": "Bastian Bechtold",
+      "version": "0.13.1",
+      "dist": "soundfile",
+      "url": "https://pypi.org/project/soundfile/0.13.1/",
+      "description": "Audio file library used to write the 16-bit FLAC recordings (the features were computed from the same audio).",
+      "check_installed": true,
+      "pypi_file": "soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "content_url": "https://files.pythonhosted.org/packages/57/5e/70bdd9579b35003a489fc850b5047beeda26328053ebadc1fb60f320f7db/soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "sha256": "03267c4e493315294834a0870f31dbb3b28a95561b80b134f0bd3cf2d5f0e618"
+    },
+    {
+      "key": "torchaudio",
+      "name": "torchaudio",
+      "author": "Soumith Chintala, David Pollack, Sean Naren, Peter Goldsborough, Moto Hira, Caroline Chen, Jeff Hwang, Zhaoheng Ni, Xiaohui Zhang",
+      "version": "2.8.0",
+      "dist": "torchaudio",
+      "url": "https://pypi.org/project/torchaudio/2.8.0/",
+      "description": "Audio library whose transforms compute the spectrogram, Mel spectrogram, MFCC and pitch features.",
+      "check_installed": true,
+      "tiers": [
+        "registered"
+      ],
+      "pypi_file": "torchaudio-2.8.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "content_url": "https://files.pythonhosted.org/packages/c2/a6/84d80f34472503e9eb82245d7df501c59602d75d7360e717fb9b84f91c5e/torchaudio-2.8.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "93a8583f280fe83ba021aa713319381ea71362cc87b67ee38e97a43cb2254aee"
+    },
+    {
+      "key": "ppgs",
+      "name": "ppgs",
+      "author": "Interactive Audio Lab",
+      "version": "0.0.9",
+      "dist": "ppgs",
+      "url": "https://pypi.org/project/ppgs/0.0.9/",
+      "description": "Phonetic posteriorgram model used to compute the PPG features.",
+      "check_installed": true,
+      "tiers": [
+        "registered"
+      ],
+      "pypi_file": "ppgs-0.0.9-py3-none-any.whl",
+      "content_url": "https://files.pythonhosted.org/packages/d2/6f/408578da4c44dbc5cf42bf9b0aa9ddcdd430e9f6bd8d73a9ecc51ea3f203/ppgs-0.0.9-py3-none-any.whl",
+      "sha256": "70c3135dd3eb9efaa17bf8b6d36cc67f41e16b1e69f778a12bbacb761d7758b1"
+    },
+    {
+      "key": "sparc",
+      "name": "speech-articulatory-coding",
+      "author": "Cheol Jun Cho",
+      "version": "0.1.0",
+      "dist": "speech-articulatory-coding",
+      "url": "https://pypi.org/project/speech-articulatory-coding/0.1.0/",
+      "description": "Speech articulatory coding (SPARC) model used to compute the EMA, loudness, periodicity and pitch features.",
+      "check_installed": true,
+      "tiers": [
+        "registered"
+      ],
+      "pypi_file": "speech_articulatory_coding-0.1.0-py3-none-any.whl",
+      "content_url": "https://files.pythonhosted.org/packages/5d/ab/4cfca69c1f282a697a8d86c9c96556074dbcffc31d05e99894a5f02960f0/speech_articulatory_coding-0.1.0-py3-none-any.whl",
+      "sha256": "6c012bb629bce624994bef7d2ed0ef9c16709fe55fbf80f85909038b6880b05b"
+    },
+    {
+      "key": "opensmile",
+      "name": "opensmile",
+      "author": "Christop Hausner",
+      "version": "2.6.0",
+      "dist": "opensmile",
+      "url": "https://pypi.org/project/opensmile/2.6.0/",
+      "description": "openSMILE audio feature extractor used for the static features (eGeMAPS functionals) in static_features.tsv.",
+      "check_installed": true,
+      "tiers": [
+        "registered"
+      ],
+      "pypi_file": "opensmile-2.6.0-py3-none-manylinux_2_17_x86_64.whl",
+      "content_url": "https://files.pythonhosted.org/packages/ec/09/a68af9ea0a241ddf52f12eab3d991b049ec416f5e1e58140d9d9c57c3685/opensmile-2.6.0-py3-none-manylinux_2_17_x86_64.whl",
+      "sha256": "717ae9ad8c042ec000546b590a20a4a6c50b946d3c339936e10720dc57bcaa6f"
+    },
+    {
+      "key": "parselmouth",
+      "name": "praat-parselmouth",
+      "author": "Yannick Jadoul",
+      "version": "0.4.7",
+      "dist": "praat-parselmouth",
+      "url": "https://pypi.org/project/praat-parselmouth/0.4.7/",
+      "description": "Python interface to Praat, used for the Praat voice measures in static_features.tsv.",
+      "check_installed": true,
+      "tiers": [
+        "registered"
+      ],
+      "pypi_file": "praat_parselmouth-0.4.7-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "content_url": "https://files.pythonhosted.org/packages/9f/5f/e4495c8ac6ed26a1f16a34269c12579532e747b4ac5db57123093904f2ec/praat_parselmouth-0.4.7-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "6b5fbfab5b3cd4f6146e6145559d5d7c231384d88f942e0c8c0e791058aa61a5"
+    }
+  ],
+  "models": [
+    {
+      "key": "whisper",
+      "name": "Whisper large-v3-turbo",
+      "repo": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "file": "model.safetensors",
+      "author": "OpenAI",
+      "task": "automatic speech recognition",
+      "format": "application/octet-stream",
+      "tiers": [
+        "registered"
+      ],
+      "description": "Speech recognition model used for the transcripts (Hugging Face openai/whisper-large-v3-turbo).",
+      "sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"
+    },
+    {
+      "key": "ppgs-model",
+      "name": "PPG model mel-800k",
+      "repo": "CameronChurchwell/ppgs",
+      "revision": "407a830baa843ec7f5dbc1cbcc7a819d721c1d4f",
+      "file": "mel-800k.pt",
+      "author": "CameronChurchwell (Hugging Face)",
+      "task": "phonetic posteriorgram estimation",
+      "format": "application/octet-stream",
+      "tiers": [
+        "registered"
+      ],
+      "description": "Checkpoint loaded by ppgs 0.0.9 to compute the phonetic posteriorgrams.",
+      "sha256": "867cbc96e175cbde21ff53d92903b3edec6c6e244c7d0a70c99328aa6d6f4c90"
+    },
+    {
+      "key": "sparc-model",
+      "name": "SPARC multilingual model",
+      "repo": "cheoljun95/Speech-Articulatory-Coding",
+      "revision": "2e6a07d4b35022d4366a2896a6293fe16aaed78a",
+      "file": "model_multiling.ckpt",
+      "author": "cheoljun95 (Hugging Face)",
+      "task": "articulatory inversion: EMA, pitch, loudness and periodicity from speech",
+      "format": "application/octet-stream",
+      "tiers": [
+        "registered"
+      ],
+      "description": "Multilingual SPARC checkpoint loaded by speech-articulatory-coding 0.1.0.",
+      "sha256": "15c468c2703172b2423efa0459ff40695ef1f08f8312ad3577ee20d277b0485b"
+    },
+    {
+      "key": "wavlm-large",
+      "name": "WavLM Large",
+      "repo": "microsoft/wavlm-large",
+      "revision": "c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c",
+      "file": null,
+      "author": "Microsoft",
+      "task": "self-supervised speech representation (SPARC encoder)",
+      "format": "application/octet-stream",
+      "tiers": [
+        "registered"
+      ],
+      "description": "Speech encoder used inside SPARC."
+    },
+    {
+      "key": "crisperwhisper",
+      "name": "CrisperWhisper 2.0 turbo",
+      "repo": "nyralabs/CrisperWhisper2.0_turbo",
+      "revision": "de0369c8a68025b7f6e86387b6eb5a3b369787c8",
+      "file": null,
+      "author": "nyralabs (Hugging Face)",
+      "task": "automatic speech recognition with word timings",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Speech recognition model. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "qwen3-asr",
+      "name": "Qwen3-ASR-1.7B",
+      "repo": "Qwen/Qwen3-ASR-1.7B",
+      "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+      "file": null,
+      "author": "Qwen",
+      "task": "automatic speech recognition",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Second speech recognition model. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "pyannote-community-1",
+      "name": "pyannote speaker-diarization-community-1",
+      "repo": "pyannote/speaker-diarization-community-1",
+      "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+      "file": null,
+      "author": "pyannote",
+      "task": "speaker diarization",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Speaker diarization pipeline. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "ast-audioset",
+      "name": "AST fine-tuned on AudioSet",
+      "repo": "MIT/ast-finetuned-audioset-10-10-0.4593",
+      "revision": "f826b80d28226b62986cc218e5cec390b1096902",
+      "file": null,
+      "author": "MIT (Hugging Face)",
+      "task": "audio event classification",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Audio Spectrogram Transformer sound-event classifier. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "hear",
+      "name": "Google HeAR",
+      "repo": "google/hear",
+      "revision": "9b2eb2853c426676255cc6ac5804b7f1fe8e563f",
+      "file": null,
+      "author": "Google",
+      "task": "health acoustic representations",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Health acoustic embedding model. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "frcrn",
+      "name": "FRCRN speech enhancement 16 kHz",
+      "repo": "alibabasglab/FRCRN_SE_16K",
+      "revision": "3766e6a64b0d8cb58f08d913d617bf129f11ed53",
+      "file": null,
+      "author": "alibabasglab (Hugging Face)",
+      "task": "speech enhancement",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Speech enhancement model. Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "gemma-reviewer",
+      "name": "Gemma 4 31B instruct (QAT w4a16)",
+      "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+      "revision": "52f3f65bc7a02d555763bc923bd1d9094898219d",
+      "file": null,
+      "author": "Google",
+      "task": "language-model review of recordings flagged for a second reading",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Language model that re-read flagged recordings. Used by the recording review (20,166 of 62,550 recordings)."
+    },
+    {
+      "key": "yamnet",
+      "name": "YAMNet",
+      "repo": null,
+      "revision": "1",
+      "url": "https://tfhub.dev/google/yamnet/1",
+      "file": null,
+      "author": "Google",
+      "task": "audio event classification",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Sound-event classifier (TF-Hub version 1; TF-Hub has no commit to pin). Used by the recording review (62,521 of 62,550 recordings)."
+    },
+    {
+      "key": "squim-objective",
+      "name": "torchaudio SQUIM objective",
+      "repo": null,
+      "revision": "torchaudio 2.11.0",
+      "url": "https://pytorch.org/audio/stable/generated/torchaudio.pipelines.SQUIM_OBJECTIVE.html",
+      "file": null,
+      "author": "PyTorch",
+      "task": "reference-free speech quality estimation (STOI, PESQ, SI-SDR)",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Speech quality model shipped with torchaudio 2.11.0 (asset models/squim_objective_dns2020.pth). Used by the recording review (61,899 of 62,550 recordings).",
+      "sha256": "2c54586fea83fb5eb5394d710038ee89f55cab7011a5bf730bebed4c8777e828"
+    },
+    {
+      "key": "ppgs-triage",
+      "name": "PPG model mel-800k (recording review)",
+      "repo": "CameronChurchwell/ppgs",
+      "revision": "not recorded by the review run",
+      "url": "https://huggingface.co/CameronChurchwell/ppgs",
+      "file": "mel-800k.pt",
+      "author": "CameronChurchwell (Hugging Face)",
+      "task": "phonetic posteriorgram estimation",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Checkpoint mel-800k.pt from Hugging Face CameronChurchwell/ppgs, downloaded by ppgs at run time; the review run did not record the revision."
+    },
+    {
+      "key": "ollama-clef",
+      "name": "Ollama model clef:27b",
+      "repo": null,
+      "revision": "27b",
+      "url": "https://ollama.com/library/clef",
+      "file": null,
+      "author": "Cloudflare (Ollama library)",
+      "task": "second-opinion decision model",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Decision model giving a second opinion on the reviewer's reading. Used by the recording review (15,097 of 62,550 recordings).",
+      "identifier": "ollama:clef:27b@sha256:6c02216a0055c1e1e92994d240e37c440f1c09b30281f538f4a38ebab0743da9"
+    },
+    {
+      "key": "ollama-nimble",
+      "name": "Ollama model nimble:latest",
+      "repo": null,
+      "revision": "latest",
+      "url": "https://ollama.com/library/nimble",
+      "file": null,
+      "author": "Ollama library",
+      "task": "second-opinion decision model",
+      "format": "application/octet-stream",
+      "cohorts": [
+        "adult"
+      ],
+      "description": "Decision model used for part of the second opinions. Used by the recording review (4,816 of 62,550 recordings).",
+      "identifier": "ollama:nimble:latest@sha256:bbf1d6fc03bb0ed24d88f4c214ed7b5d1768aeb43d5cf433fb69eff0c8578013"
+    }
+  ]
+}

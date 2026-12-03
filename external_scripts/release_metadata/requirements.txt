@@ -1,0 +1,11 @@
+# Release RO-Crate builder. Minimum versions; build with the newest available and keep the build record
+# each step writes. The versions the v4.0.0 crates were built with are in releases/v4.0.0/built_with.json.
+fairscape-models>=1.2.6
+pyarrow>=23.0
+# controlled (Synapse) crates only, for `stage1.py snapshot`:
+synapseclient>=4.12
+# Datasheets and AI-Ready review (umbrella.py --datasheets), installed in their own environment:
+#   pip install "git+https://github.com/fairscape/fairscape_artifacts.git"
+#   pip install "git+https://github.com/fairscape/AIreadiness-grader.git"
+# optional, only for ro-crate-linkml.yaml (umbrella.py --fairscape-cli):
+#   pip install fairscape-cli
