@@ -69,12 +69,26 @@ replay)  # re-decide from TAXONOMY now the session floors stand; exit 3 (reviewe
   drive extend_replay_decisions "$MANIFEST" "${slice[@]}" --hints "$HINTS" --log-dir "$LOGS/replay" \
     --commit "$COMMIT" "${profile[@]}"
   rc=$?
-  [ "$rc" -eq 3 ] && { log "replay: some readings need the reviewer again (exit 3)"; rc=0; }
+  if [ "$rc" -eq 3 ]; then
+    # The driver's exit 3 takes precedence over its exit 1, so a slice with readings to redo AND failed rows also
+    # exits 3. Ask the slice's own summary, and fail the task where a row errored or was refused.
+    summary="$LOGS/replay/slices/replay-decisions-slice-$I-of-$N.summary.json"
+    bad=$("$PY" -c 'import json, sys
+counts = json.load(open(sys.argv[1]))["counts"]
+print(sum(counts.get(status, 0) for status in ("error", "errored", "refused")))' "$summary") || bad=unknown
+    if [ "$bad" = "0" ]; then
+      log "replay: some readings need the reviewer again (exit 3)"; rc=0
+    else
+      log "replay: exit 3 (readings to redo) and $bad rows errored or refused in $summary; the task fails"; rc=1
+    fi
+  fi
   exit "$rc"
   ;;
-review_rows)  # every row the replay did not read (a fresh corpus was never reviewed), split into words (GPU) and nowords (CPU)
+review_rows)  # every replayed row, split into words (GPU) and nowords (CPU). A fresh corpus was never reviewed, so
+              # that is every row. After a replay run again it also takes the rows whose reading the replay carried
+              # forward: a replay retires every second opinion, and REVIEW and SECOND_OPINION skip (`present`) what stands.
   drive triage_review_rows rereads "$MANIFEST" --replay-logs "$LOGS/replay" --out "$REVIEW_ROWS/rows_needs_reread.jsonl" \
-    --all-unread &&
+    --all-replayed &&
     drive triage_review_rows split "$REVIEW_ROWS/rows_needs_reread.jsonl" --out-dir "$REVIEW_ROWS" "${profile[@]}"
   ;;
 nowords) # REVIEW and SECOND_OPINION recorded without a model for rows with no words (CPU)

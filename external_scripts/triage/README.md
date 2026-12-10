@@ -39,8 +39,8 @@ and small slice counts.
 | `fresh` | the whole graph per recording; reviewer off | `triage_corpus run` | profile | |
 | `runs` | the finished runs as the passes' manifest, with identity columns; stops if a recording has no finished run (`ALLOW_MISSING=1` to go on, below) | `triage_corpus manifest` | | |
 | `session` | SESSION's floor, per BIDS session | `extend_session_floor` | profile | |
-| `replay` | re-decide from TAXONOMY with the session floors (exit 3 = some reviewer readings to redo, a result) | `extend_replay_decisions` | profile | |
-| `review_rows` | every row the replay did not read (`--all-unread`: the fresh runs were never reviewed), split into words / no words | `triage_review_rows rereads`, `split` | | |
+| `replay` | re-decide from TAXONOMY with the session floors (exit 3 = some reviewer readings to redo, a result; the task still fails where a row errored or was refused) | `extend_replay_decisions` | profile | |
+| `review_rows` | every replayed row (`--all-replayed`: the fresh runs were never reviewed; after a replay run again, the rows whose reading it carried forward need their second opinion asked again), split into words / no words | `triage_review_rows rereads`, `split` | | |
 | `nowords` | REVIEW and SECOND_OPINION recorded without a model for rows with no words | `extend_llm_review`, `extend_second_opinion` | `release_run_config.yaml` | |
 | `review_opinion` | REVIEW through a pinned vLLM server, then SECOND_OPINION through the pinned Ollama server, over the same rows on the same GPU (the opinion reads the review's readings) | `extend_llm_review`, then `extend_second_opinion` | `review_vllm.yaml`, `second_opinion.yaml` | yes |
 | `cohort_collect`, `cohort_quantiles` | COHORT's corpus facts, then the corpus quantiles | `extend_cohort collect`, `quantiles` | profile | |
