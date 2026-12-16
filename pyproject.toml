@@ -37,6 +37,10 @@ dependencies = [
     "torchaudio==2.11.0",
     "torch==2.11.0",
     "torchvision==0.26.0",
+    # senselab's utils/file_lock.py imports the private filelock._unix, which filelock 4.3.3 and later do not have
+    # (ModuleNotFoundError on import of senselab). 4.2.10 is the last version known to work. Drop once senselab stops
+    # importing it.
+    "filelock<4.3",
     "tzdata"  # IANA time-zone database for zoneinfo (date shifting), on systems without one
 ]
 
