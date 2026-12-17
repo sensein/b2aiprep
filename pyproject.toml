@@ -21,11 +21,11 @@ classifiers = [
 ]
 requires-python = ">=3.11, <3.14"  # senselab 1.4 requires 3.11+
 dependencies = [
-    # senselab's triage integration branch (sensein/senselab#607 and the PRs on it), pinned by commit until it is
-    # merged into alpha and released; then this becomes a version pin. PyPI refuses direct references, so the pin
-    # must move before b2aiprep 4.1.0 is published. senselab 1.4 band-limits resample_audios (senselab#632) and runs
-    # ppgs and SPARC in its own venvs, so b2aiprep needs no espnet constraint.
-    "senselab @ git+https://github.com/sensein/senselab@2eb05d407ac5c93f5185fb12decba28edfee448e",
+    # Exact: a later senselab alpha can change resampling or features, so moving it is a deliberate b2aiprep change.
+    # 1.4.0a15 carries the triage refactor (sensein/senselab#722), band-limited resampling (senselab#632) computed in
+    # float64 (senselab#660, same output on any CPU), and runs ppgs and SPARC in its own venvs, so b2aiprep needs no
+    # espnet constraint.
+    "senselab==1.4.0a15",
     "matplotlib>=3.8.3",
     "fhir.resources==7.1.0",
     "streamlit>=1.42.2",
