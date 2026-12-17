@@ -101,6 +101,8 @@ b2aiprep-cli generate-audio-features \
 
 `-t` sets the Whisper model for the transcripts; the default is `tiny`. On a cluster, split the participants with `-S <subject file>` and run one job per file.
 
+`-n` sets the parallel workers (default 8). Each worker loads its own SPARC model on the GPU, so 8 run out of memory on a 48 GB GPU (L40S); use `-n 4` there. A run that fails partway leaves the files it finished, and a rerun without `--overwrite` keeps them, so after a crash rerun with `--overwrite` or delete the `*_features.pt` files first.
+
 Note: Due to the potential size and quantity of the audio files, this may take a while, and we typically run it on a cluster with slurm (sbatch).
 
 Once the command is complete, you should have the following output:
