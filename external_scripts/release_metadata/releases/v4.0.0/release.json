@@ -1,0 +1,91 @@
+{
+  "author": "Bridge2AI-Voice Consortium",
+  "restricted": [
+    "(^|/)(pediatric_)?demographics\\.tsv$"
+  ],
+  "participant_files": [
+    {
+      "kind": "recordings",
+      "pattern": "^sub-[^/]+/ses-[^/]+/audio/[^/]+\\.flac$",
+      "description": "Voice recordings, one FLAC file (16 kHz, 16-bit PCM) per recording, in sub-<participant>/ses-<session>/audio/.",
+      "task_pattern": "_task-(.+)\\.flac$",
+      "schema": {
+        "type": "signal",
+        "bit_depth": 16
+      }
+    },
+    {
+      "kind": "recording-sidecars",
+      "pattern": "^sub-[^/]+/ses-[^/]+/audio/[^/]+\\.json$",
+      "description": "Per-recording JSON sidecars next to each FLAC file: task, session and recording metadata.",
+      "schema": {
+        "type": "json",
+        "field_map_table": "audio_sidecar"
+      }
+    },
+    {
+      "kind": "session-tables",
+      "pattern": "^sub-[^/]+/sub-[^/]+_sessions\\.tsv$",
+      "description": "One sessions table per participant (sub-<participant>/sub-<participant>_sessions.tsv).",
+      "schema": {
+        "type": "tabular",
+        "field_map_table": "session"
+      }
+    }
+  ],
+  "top_level_descriptions": {
+    "README.md": "Dataset documentation: contents, file layout and how to use the data.",
+    "CHANGES": "Version history, with the changes in each release.",
+    "LICENSE": "Data Transfer and Use Agreement terms under which the data are shared.",
+    "dataset_description.json": "BIDS-like dataset description: name, authors, license, funding, ethics approval and generating software.",
+    "data_explorer.html": "Interactive data explorer (single HTML page): participant counts and distributions of the phenotype fields."
+  },
+  "field_map": {
+    "ref": "4.0.0",
+    "path": "src/b2aiprep/prepare/resources/bids_field_organization.csv"
+  },
+  "umbrella_id": null,
+  "deposit_url": "",
+  "crates": {
+    "adult_registered": {
+      "cohort": "adult",
+      "tier": "registered",
+      "version": "4.0.0",
+      "date_published": "2026-10-19",
+      "host": "physionet",
+      "base_url": "https://physionet.org/files/b2ai-voice/4.0.0/",
+      "id_prefix": "ark:59853/b2ai-voice-adult-registered-4.0.0"
+    },
+    "pediatric_registered": {
+      "cohort": "pediatric",
+      "tier": "registered",
+      "version": "2.0.0",
+      "date_published": "2026-10-19",
+      "host": "physionet",
+      "base_url": "https://physionet.org/files/b2ai-voice-pediatric/2.0.0/",
+      "id_prefix": "ark:59853/b2ai-voice-pediatric-registered-2.0.0"
+    },
+    "adult_controlled": {
+      "cohort": "adult",
+      "tier": "controlled",
+      "version": "4.0.0",
+      "date_published": "2026-10-19",
+      "host": "synapse",
+      "snapshot": "syn74341293.3",
+      "id_prefix": "ark:59853/b2ai-voice-adult-controlled-4.0.0",
+      "synapse_folder": "syn72493850",
+      "synapse_subfolder": "current"
+    },
+    "pediatric_controlled": {
+      "cohort": "pediatric",
+      "tier": "controlled",
+      "version": "2.0.0",
+      "date_published": "2026-10-19",
+      "host": "synapse",
+      "snapshot": "syn74341287.3",
+      "id_prefix": "ark:59853/b2ai-voice-pediatric-controlled-2.0.0",
+      "synapse_folder": "syn72493849",
+      "synapse_subfolder": "current"
+    }
+  }
+}

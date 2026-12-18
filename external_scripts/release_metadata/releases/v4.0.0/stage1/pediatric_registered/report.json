@@ -1,0 +1,201 @@
+{
+ "crate": "pediatric_registered",
+ "released_files": 49,
+ "released_bytes": 6163232549,
+ "entities": {
+  "EVI:Schema": 23,
+  "Dataset": 56,
+  "Software": 8,
+  "MLModel": 4,
+  "Computation": 6,
+  "Person": 1,
+  "Organization": 1
+ },
+ "dataset_and_software_with_checksum": "64/64",
+ "models_with_checksum": "3/4",
+ "warnings": [
+  "LICENSE.txt: on PhysioNet only, empty file; listed with size 0, no entity"
+ ],
+ "column_checks": [
+  {
+   "table": "features/audio_quality_metrics.tsv",
+   "columns_in_file": 13,
+   "columns_in_dictionary": 13,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "features/ppgs.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/sparc_ema.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/sparc_loudness.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/sparc_periodicity.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/sparc_pitch.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/static_features.tsv",
+   "columns_in_file": 135,
+   "columns_in_dictionary": 135,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "features/torchaudio_mel_spectrogram.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/torchaudio_mfcc.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/torchaudio_pitch.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "features/torchaudio_spectrogram.parquet",
+   "columns_in_file": 5,
+   "columns_in_dictionary": 5,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": false
+  },
+  {
+   "table": "phenotype/enrollment/eligibility.tsv",
+   "columns_in_file": 4,
+   "columns_in_dictionary": 4,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/enrollment/enrollment_form.tsv",
+   "columns_in_file": 13,
+   "columns_in_dictionary": 13,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/enrollment/participant.tsv",
+   "columns_in_file": 4,
+   "columns_in_dictionary": 4,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/pediatric/pediatric_demographics.tsv",
+   "column_order": "not checked (restricted file)"
+  },
+  {
+   "table": "phenotype/pediatric/pediatric_medical_conditions.tsv",
+   "columns_in_file": 112,
+   "columns_in_dictionary": 112,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/pediatric_questionnaire/pediatric_hqa.tsv",
+   "columns_in_file": 12,
+   "columns_in_dictionary": 12,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/pediatric_questionnaire/pediatric_vhi10.tsv",
+   "columns_in_file": 28,
+   "columns_in_dictionary": 28,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/pediatric_questionnaire/pediatric_voice_outcome_survey.tsv",
+   "columns_in_file": 7,
+   "columns_in_dictionary": 7,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/pediatric_questionnaire/pediatric_voice_related_qol_survey.tsv",
+   "columns_in_file": 12,
+   "columns_in_dictionary": 12,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/task/acoustic_task.tsv",
+   "columns_in_file": 7,
+   "columns_in_dictionary": 7,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/task/recording.tsv",
+   "columns_in_file": 31,
+   "columns_in_dictionary": 31,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  },
+  {
+   "table": "phenotype/task/session.tsv",
+   "columns_in_file": 8,
+   "columns_in_dictionary": 8,
+   "in_dictionary_not_file": [],
+   "in_file_not_dictionary": [],
+   "same_order": true
+  }
+ ]
+}

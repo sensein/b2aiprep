@@ -1,0 +1,943 @@
+{
+ "about": "Authors in published order. institution is the text matched to ROR in ror_affiliations.json. Read by stage2.py and ror_lookup.py.",
+ "authors": [
+  {
+   "given_name": "Yael E.",
+   "family_name": "Bensoussan",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-1635-8627"
+  },
+  {
+   "given_name": "Jean-Christophe",
+   "family_name": "Bélisle-Pipon",
+   "department": "Department of Health Sciences",
+   "institution": "Simon Fraser University",
+   "orcid": "0000-0002-8965-8153"
+  },
+  {
+   "given_name": "David",
+   "family_name": "Dorr",
+   "department": "Division of Informatics, Clinical Epidemiology, and Translational Data Science",
+   "institution": "Oregon Health & Science University",
+   "orcid": "0000-0003-2318-7261"
+  },
+  {
+   "given_name": "Olivier",
+   "family_name": "Elemento",
+   "department": "Department of Physiology and Biophysics",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0000-0002-8061-9617"
+  },
+  {
+   "given_name": "Alistair",
+   "family_name": "Johnson",
+   "department": "Microsoft",
+   "institution": "Microsoft",
+   "orcid": "0000-0002-8735-3014"
+  },
+  {
+   "given_name": "Philip",
+   "family_name": "Payne",
+   "department": "Institute for Informatics, Data Science, and Biostatistics",
+   "institution": "Washington University in St Louis",
+   "orcid": "0000-0002-9532-2998"
+  },
+  {
+   "given_name": "Maria E.",
+   "family_name": "Powell",
+   "department": "Department of Hearing & Speech Sciences\nDepartment of Otolaryngology- Head & Neck Surgery",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0002-6643-8991"
+  },
+  {
+   "given_name": "Anaïs",
+   "family_name": "Rameau",
+   "department": "Department of Otolaryngology- Head & Neck Surgery",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0000-0003-1543-2634"
+  },
+  {
+   "given_name": "Vardit",
+   "family_name": "Ravitsky",
+   "department": "Bioethics",
+   "institution": "The Hastings Center",
+   "orcid": "0000-0002-7080-8801"
+  },
+  {
+   "given_name": "Alexandros",
+   "family_name": "Sigaras",
+   "department": "Department of Physiology and Biophysics",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0000-0002-7607-559X"
+  },
+  {
+   "given_name": "Yassmeen",
+   "family_name": "Abdel-Aty",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-9798-5912"
+  },
+  {
+   "given_name": "Toufeeq",
+   "family_name": "Ahmed Syed",
+   "department": "McWilliams School of Biomedical Informatics",
+   "institution": "UT Health",
+   "orcid": "0000-0002-6108-7723"
+  },
+  {
+   "given_name": "James",
+   "family_name": "Anibal",
+   "department": "Department of Engineering Science",
+   "institution": "University of Oxford",
+   "orcid": "0009-0009-1196-2153"
+  },
+  {
+   "given_name": "Stephen",
+   "family_name": "Aradi",
+   "department": null,
+   "institution": null,
+   "orcid": null
+  },
+  {
+   "given_name": "Kirollos",
+   "family_name": "Armosh",
+   "department": "Otolaryngology",
+   "institution": "University of South Florida Health Morsani College of Medicine",
+   "orcid": "0009-0009-6268-9687"
+  },
+  {
+   "given_name": "Ana Sophia",
+   "family_name": "Avila Martinez",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Shaheen",
+   "family_name": "Awan",
+   "department": "Department of Communication Sciences and Disorders",
+   "institution": "University of Central Florida",
+   "orcid": "0000-0003-3331-4156"
+  },
+  {
+   "given_name": "Gillian",
+   "family_name": "Ayotte",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": "0009-0000-4031-5275"
+  },
+  {
+   "given_name": "Ruth",
+   "family_name": "Bahr",
+   "department": "Department of Communication Sciences and Disorders",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-7164-4685"
+  },
+  {
+   "given_name": "Steven",
+   "family_name": "Bedrick",
+   "department": "Division of Informatics, Clinical Epidemiology, and Translational Data Science",
+   "institution": "Oregon Health & Science University",
+   "orcid": "0000-0002-0163-9397"
+  },
+  {
+   "given_name": "Helena",
+   "family_name": "Beltran",
+   "department": "Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Alexander",
+   "family_name": "Bernier",
+   "department": "Law",
+   "institution": "University of Toronto",
+   "orcid": "0000-0001-8615-8375"
+  },
+  {
+   "given_name": "Moroni",
+   "family_name": "Berrios",
+   "department": "USF Health - Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Isaac",
+   "family_name": "Bevers",
+   "department": "McGovern Institute for Brain Research",
+   "institution": "Massachusetts Institute of Technology",
+   "orcid": "0009-0002-0074-0087"
+  },
+  {
+   "given_name": "Alden",
+   "family_name": "Blatter",
+   "department": "Faculty Health Sciences",
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0000-1444-1323"
+  },
+  {
+   "given_name": "Donald",
+   "family_name": "Bolser",
+   "department": "Department of Physiological Sciences",
+   "institution": "University of Florida",
+   "orcid": "0000-0002-4577-8954"
+  },
+  {
+   "given_name": "Micah",
+   "family_name": "Boyer",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-2825-3726"
+  },
+  {
+   "given_name": "Jaspal",
+   "family_name": "Brar",
+   "department": "Senior's Health Program",
+   "institution": "William Osler Health System",
+   "orcid": "0009-0007-7026-9653"
+  },
+  {
+   "given_name": "Rahul",
+   "family_name": "Brito",
+   "department": "Department of Brain and Cognitive Sciences",
+   "institution": "Massachusetts Institute of Technology",
+   "orcid": "0000-0003-0343-0455"
+  },
+  {
+   "given_name": "Amy",
+   "family_name": "Brown",
+   "department": null,
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": null
+  },
+  {
+   "given_name": "John",
+   "family_name": "Brown",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Selina",
+   "family_name": "Casalino",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": "0000-0002-0776-7533"
+  },
+  {
+   "given_name": "Amanda",
+   "family_name": "Chao",
+   "department": null,
+   "institution": "Baycrest Centre",
+   "orcid": null
+  },
+  {
+   "given_name": "I-Hweii Amy",
+   "family_name": "Chen",
+   "department": "Neurology",
+   "institution": "University of South Florida",
+   "orcid": "0000-0001-9934-5559"
+  },
+  {
+   "given_name": "John",
+   "family_name": "Costello",
+   "department": "Department of Pediatrics",
+   "institution": "Boston Children’s Hospital",
+   "orcid": null
+  },
+  {
+   "given_name": "Abhijeet",
+   "family_name": "Dalal",
+   "department": null,
+   "institution": "Oregon Health & Science University",
+   "orcid": "0009-0002-5563-1865"
+  },
+  {
+   "given_name": "Michael",
+   "family_name": "de Riesthal",
+   "department": null,
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0003-3854-5121"
+  },
+  {
+   "given_name": "Iris",
+   "family_name": "De Santiago",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Enrique",
+   "family_name": "Diaz-Ocampo",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-4021-4885"
+  },
+  {
+   "given_name": "Emily",
+   "family_name": "Doerksen",
+   "department": "Ethics",
+   "institution": "Simon Fraser University",
+   "orcid": "0000-0002-3595-3755"
+  },
+  {
+   "given_name": "Mohamed",
+   "family_name": "Ebraheem",
+   "department": "Department of Computer Science and Engineering",
+   "institution": "University of South Florida",
+   "orcid": "0000-0001-6128-720X"
+  },
+  {
+   "given_name": "Ellie",
+   "family_name": "Eiseman",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Mahmoud",
+   "family_name": "Elmahdy",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Emily",
+   "family_name": "Evangelista",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-1018-7310"
+  },
+  {
+   "given_name": "Lindsey",
+   "family_name": "Evans",
+   "department": "Department of Neurology",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-8948-0375"
+  },
+  {
+   "given_name": "Kenneth C.",
+   "family_name": "Fletcher",
+   "department": "Department of Otolaryngology",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": null
+  },
+  {
+   "given_name": "Hortense",
+   "family_name": "Gallois",
+   "department": "Ethics",
+   "institution": "Simon Fraser University",
+   "orcid": "0000-0003-1876-2209"
+  },
+  {
+   "given_name": "C. Gaelyn",
+   "family_name": "Garrett",
+   "department": "Department of Otolaryngology -- Head & Neck Surgery",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0002-3434-8844"
+  },
+  {
+   "given_name": "Alexander",
+   "family_name": "Gelbard",
+   "department": "Department of Otolaryngology",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0003-0078-1305"
+  },
+  {
+   "given_name": "Omar",
+   "family_name": "Ghaffar",
+   "department": "Department of Psychiatry",
+   "institution": "University of Toronto, Sinai Health, Hennick Bridgepoint Hospital",
+   "orcid": null
+  },
+  {
+   "given_name": "Amer",
+   "family_name": "Ghavanini",
+   "department": "Neuro/MSK",
+   "institution": "Trillium Health Partners and University of Toronto",
+   "orcid": "0000-0002-3431-5460"
+  },
+  {
+   "given_name": "Anna",
+   "family_name": "Goldenberg",
+   "department": "Hospital for Sick Children",
+   "institution": "SickKids",
+   "orcid": "0000-0002-2416-833X"
+  },
+  {
+   "given_name": "Karim",
+   "family_name": "Hanna",
+   "department": "Department of Family Medicine",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-2194-8875"
+  },
+  {
+   "given_name": "William",
+   "family_name": "Hersh",
+   "department": "Division of Informatics, Clinical Epidemiology, and Translational Data Science",
+   "institution": "Oregon Health & Science University",
+   "orcid": "0000-0002-4114-5148"
+  },
+  {
+   "given_name": "Jennifer",
+   "family_name": "Jain",
+   "department": "Neurology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0002-8277-6250"
+  },
+  {
+   "given_name": "Lochana",
+   "family_name": "Jayachandran",
+   "department": "Advanced Molecular Diagnostics Laboratory",
+   "institution": "Sinai Health",
+   "orcid": null
+  },
+  {
+   "given_name": "Kathy J.",
+   "family_name": "Jenkins",
+   "department": "Harvard Medical School",
+   "institution": "Boston Children's Hospital",
+   "orcid": "0000-0002-8702-988X"
+  },
+  {
+   "given_name": "Phillip D",
+   "family_name": "Jenkins",
+   "department": "DICE and Department of Surgery",
+   "institution": "Oregon Health & Science University",
+   "orcid": "0000-0001-8661-9442"
+  },
+  {
+   "given_name": "Kaley",
+   "family_name": "Jenney",
+   "department": "McGovern Institute for Brain Research",
+   "institution": "Massachusetts Institute of Technology",
+   "orcid": "0009-0001-1937-7313"
+  },
+  {
+   "given_name": "Stacy",
+   "family_name": "Jo",
+   "department": "Otolaryngology",
+   "institution": "Boston Children's Hospital",
+   "orcid": "0000-0001-6873-7541"
+  },
+  {
+   "given_name": "Brenda",
+   "family_name": "Juan Guardela",
+   "department": "Internal Medicine - Division of Pulmonary, Critical Care and Sleep Medicine",
+   "institution": "University of South Florida",
+   "orcid": "0009-0008-9008-4346"
+  },
+  {
+   "given_name": "Ayush",
+   "family_name": "Kalia",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0006-0695-0850"
+  },
+  {
+   "given_name": "Megha",
+   "family_name": "Kalia",
+   "department": "Otolaryngology",
+   "institution": "USF",
+   "orcid": "0009-0001-1523-6142"
+  },
+  {
+   "given_name": "Zoha",
+   "family_name": "Khawaja",
+   "department": "Faculty Health Sciences",
+   "institution": "Simon Fraser University",
+   "orcid": "0000-0001-5580-248X"
+  },
+  {
+   "given_name": "Kenji",
+   "family_name": "Kobayashi",
+   "department": "Department of Otolaryngology -- Head & Neck Surgery",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0009-0002-7205-3518"
+  },
+  {
+   "given_name": "Cynthia",
+   "family_name": "Kostelnik",
+   "department": "USF Health Office of Research",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Alisa",
+   "family_name": "Krause",
+   "department": "Otolaryngology",
+   "institution": "USF Health Morsani College of Medicine",
+   "orcid": "0009-0006-2941-1235"
+  },
+  {
+   "given_name": "Andrea",
+   "family_name": "Krussel",
+   "department": "Health Information and Data Science",
+   "institution": "Washington University in St. Louis",
+   "orcid": "0000-0002-7823-8671"
+  },
+  {
+   "given_name": "Elisa",
+   "family_name": "Lapadula",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": "0009-0008-9742-5609"
+  },
+  {
+   "given_name": "Genelle",
+   "family_name": "Leo",
+   "department": "otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Jordan",
+   "family_name": "Lerner-Ellis",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": "0000-0003-3685-5679"
+  },
+  {
+   "given_name": "Justin",
+   "family_name": "Levinsky",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": "0009-0007-9850-175X"
+  },
+  {
+   "given_name": "Chloe",
+   "family_name": "Loewith",
+   "department": "Ethics",
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0001-6381-2722"
+  },
+  {
+   "given_name": "Linda",
+   "family_name": "Mah",
+   "department": null,
+   "institution": "Baycrest Centre",
+   "orcid": "0000-0001-5268-8861"
+  },
+  {
+   "given_name": "Vrishni",
+   "family_name": "Maharaj",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Marie-Françoise",
+   "family_name": "Malo",
+   "department": "Faculty Health Sciences",
+   "institution": "Simon Fraser University",
+   "orcid": "0000-0002-0295-5391"
+  },
+  {
+   "given_name": "Sudhiksha",
+   "family_name": "Maramraju",
+   "department": "Otolaryngology",
+   "institution": "USF Morsani College of Medicine",
+   "orcid": "0009-0005-7593-9367"
+  },
+  {
+   "given_name": "Siyu",
+   "family_name": "Miao",
+   "department": "The Hospital for Sick Kids",
+   "institution": "SickKids",
+   "orcid": "0009-0005-6408-3639"
+  },
+  {
+   "given_name": "LeAnn",
+   "family_name": "Michaels",
+   "department": null,
+   "institution": "Oregon Health & Science University",
+   "orcid": "0009-0005-4073-9293"
+  },
+  {
+   "given_name": "Matthew",
+   "family_name": "Mifsud",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0003-3959-7847"
+  },
+  {
+   "given_name": "Marian",
+   "family_name": "Mikhael",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-4438-5112"
+  },
+  {
+   "given_name": "Elijah",
+   "family_name": "Moothedan",
+   "department": "College of Medicine",
+   "institution": "Florida Atlantic University",
+   "orcid": "0000-0002-3867-5332"
+  },
+  {
+   "given_name": "Shailesh",
+   "family_name": "Nadkarni",
+   "department": "Senior's Health Program",
+   "institution": "William Osler Health System",
+   "orcid": null
+  },
+  {
+   "given_name": "Yosef",
+   "family_name": "Nafii",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0006-3600-6705"
+  },
+  {
+   "given_name": "Tempestt",
+   "family_name": "Neal",
+   "department": "Department of Computer Science and Engineering",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-6807-6277"
+  },
+  {
+   "given_name": "Karlee",
+   "family_name": "Newberry",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Evan",
+   "family_name": "Ng",
+   "department": "Hospital for Sick Children",
+   "institution": "SickKids",
+   "orcid": "0009-0006-8554-5414"
+  },
+  {
+   "given_name": "Christopher",
+   "family_name": "Nickel",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-5207-3928"
+  },
+  {
+   "given_name": "Alak",
+   "family_name": "Padhya",
+   "department": "Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0008-8243-6073"
+  },
+  {
+   "given_name": "Amanda",
+   "family_name": "Peltier",
+   "department": null,
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0003-1097-7715"
+  },
+  {
+   "given_name": "Jacqueline",
+   "family_name": "Persaud",
+   "department": "Dept of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0004-7956-4489"
+  },
+  {
+   "given_name": "Trevor",
+   "family_name": "Pharr",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0001-9255-390X"
+  },
+  {
+   "given_name": "Matthew",
+   "family_name": "Pontell",
+   "department": "Department of Plastic Surgery",
+   "institution": "Vanderbilt University Medical Center; Vanderbilt University",
+   "orcid": "0000-0002-2329-9899"
+  },
+  {
+   "given_name": "Jaiden",
+   "family_name": "Potter",
+   "department": null,
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0000-7384-7614"
+  },
+  {
+   "given_name": "Claire",
+   "family_name": "Premi-Bortolotto",
+   "department": "Ethics",
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0007-0073-1371"
+  },
+  {
+   "given_name": "Parnaz",
+   "family_name": "Rafatjou",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0003-2046-3945"
+  },
+  {
+   "given_name": "JM Warith",
+   "family_name": "Rahman",
+   "department": "Otolaryngology-Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0009-0009-9587-3616"
+  },
+  {
+   "given_name": "Gayathiri",
+   "family_name": "Rajkumar",
+   "department": null,
+   "institution": "Baycrest Centre",
+   "orcid": "0009-0004-0317-058X"
+  },
+  {
+   "given_name": "Starry",
+   "family_name": "Rajkumari",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": "0000-0003-0015-0175"
+  },
+  {
+   "given_name": "John",
+   "family_name": "Ramos",
+   "department": "Dept of Otolaryngology Head and Neck Surgery",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0009-0008-1233-3909"
+  },
+  {
+   "given_name": "Sarah",
+   "family_name": "Rohde",
+   "department": "Department of Otolaryngology",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0003-4353-5745"
+  },
+  {
+   "given_name": "Jillian",
+   "family_name": "Rossi",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": null
+  },
+  {
+   "given_name": "Frank",
+   "family_name": "Rudzicz",
+   "department": "Department of Computer Science",
+   "institution": "Dalhousie University",
+   "orcid": "0000-0002-1139-3423"
+  },
+  {
+   "given_name": "Laurie",
+   "family_name": "Russell",
+   "department": "Pediatrics",
+   "institution": "SickKids",
+   "orcid": "0009-0001-1197-8333"
+  },
+  {
+   "given_name": "Sudip",
+   "family_name": "Saha",
+   "department": "Senior's Health Program",
+   "institution": "William Osler Health System",
+   "orcid": "0009-0009-0635-4006"
+  },
+  {
+   "given_name": "Samantha",
+   "family_name": "Salvi Cruz",
+   "department": "Department of Otolaryngology",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0009-0000-6083-657X"
+  },
+  {
+   "given_name": "Joyce",
+   "family_name": "Samuel",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": "0009-0009-1169-6908"
+  },
+  {
+   "given_name": "Suketu",
+   "family_name": "Shah",
+   "department": null,
+   "institution": null,
+   "orcid": "0009-0006-8237-7646"
+  },
+  {
+   "given_name": "Manish",
+   "family_name": "Shaha",
+   "department": null,
+   "institution": null,
+   "orcid": "0000-0001-8361-0135"
+  },
+  {
+   "given_name": "Melanie",
+   "family_name": "Shaha",
+   "department": "Department of Otolaryngology",
+   "institution": "University of South Florida Health",
+   "orcid": "0009-0006-3486-7544"
+  },
+  {
+   "given_name": "Ahmed",
+   "family_name": "Shawkat",
+   "department": "Internal Medicine - Division of Pulmonary, Critical Care and Sleep Medicine",
+   "institution": "University of South Florida",
+   "orcid": "0000-0001-8240-2334"
+  },
+  {
+   "given_name": "Elizabeth",
+   "family_name": "Silberholz",
+   "department": null,
+   "institution": "Boston Children's Hospital",
+   "orcid": null
+  },
+  {
+   "given_name": "Jennifer",
+   "family_name": "Siu",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": "0009-0007-1040-725X"
+  },
+  {
+   "given_name": "John",
+   "family_name": "Stark",
+   "department": "Otolaryngology",
+   "institution": "USF Morsani College of Medicine",
+   "orcid": null
+  },
+  {
+   "given_name": "Lala",
+   "family_name": "Su",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": "0009-0003-3518-7813"
+  },
+  {
+   "given_name": "Shrramana Ganesh",
+   "family_name": "Sudhakar",
+   "department": "Otolaryngology",
+   "institution": "University of South Florida",
+   "orcid": "0009-0000-6648-5010"
+  },
+  {
+   "given_name": "Duncan",
+   "family_name": "Sutherland",
+   "department": "Department of Otolaryngology",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0000-0002-8171-5053"
+  },
+  {
+   "given_name": "Venkata Swarna Mukhi",
+   "family_name": "Talluri",
+   "department": "School of Medicine",
+   "institution": "Oregon Health & Science University",
+   "orcid": null
+  },
+  {
+   "given_name": "Jeffrey",
+   "family_name": "Tang",
+   "department": null,
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0009-0006-0366-5050"
+  },
+  {
+   "given_name": "Luka",
+   "family_name": "Taylor",
+   "department": null,
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0002-4537-4332"
+  },
+  {
+   "given_name": "Jamie",
+   "family_name": "Toghranegar",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0009-0007-4113-8806"
+  },
+  {
+   "given_name": "Julie",
+   "family_name": "Tu",
+   "department": "The Advanced Molecular Diagnostics Laboratory",
+   "institution": "Sinai Health",
+   "orcid": null
+  },
+  {
+   "given_name": "Megan",
+   "family_name": "Urbano",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0009-0002-2359-3294"
+  },
+  {
+   "given_name": "Kaitlyn",
+   "family_name": "Vanderpost",
+   "department": "Department of Otolaryngology - Head & Neck Surgery",
+   "institution": "Hospital for Sick Children",
+   "orcid": null
+  },
+  {
+   "given_name": "Kimberly",
+   "family_name": "Vinson",
+   "department": "Department of Otolaryngology",
+   "institution": "Vanderbilt University Medical Center",
+   "orcid": "0000-0001-5513-9243"
+  },
+  {
+   "given_name": "Stephanie",
+   "family_name": "Watts",
+   "department": "Department of Otolaryngology - Head and Neck Surgery",
+   "institution": "University of South Florida",
+   "orcid": "0000-0002-6805-1977"
+  },
+  {
+   "given_name": "Jordan",
+   "family_name": "Wilke",
+   "department": "McGovern Institute for Brain Research",
+   "institution": "Massachusetts Institute of Technology",
+   "orcid": "0009-0000-8533-5173"
+  },
+  {
+   "given_name": "Claire",
+   "family_name": "Wilson",
+   "department": "Ethics",
+   "institution": "Simon Fraser University",
+   "orcid": "0009-0008-4272-8207"
+  },
+  {
+   "given_name": "Madeleine",
+   "family_name": "Zanin",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": "0000-0002-3615-8593"
+  },
+  {
+   "given_name": "Xijie",
+   "family_name": "Zeng",
+   "department": "Pathology and Laboratory Medicine",
+   "institution": "Sinai Health",
+   "orcid": null
+  },
+  {
+   "given_name": "Theresa",
+   "family_name": "Zesiewicz",
+   "department": "Department of Neurology",
+   "institution": "University of South Florida",
+   "orcid": "0000-0003-0640-1641"
+  },
+  {
+   "given_name": "Robin",
+   "family_name": "Zhao",
+   "department": "Department of Otolaryngology",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0009-0000-0345-2756"
+  },
+  {
+   "given_name": "Pantelis",
+   "family_name": "Zisimopoulos",
+   "department": "Physiology and Biophysics",
+   "institution": "Weill Cornell Medicine",
+   "orcid": "0009-0006-2425-0882"
+  },
+  {
+   "given_name": "Satrajit",
+   "family_name": "Ghosh",
+   "department": "McGovern Institute for Brain Research",
+   "institution": "Massachusetts Institute of Technology",
+   "orcid": "0000-0002-5312-6729"
+  }
+ ]
+}
