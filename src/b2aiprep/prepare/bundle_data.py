@@ -12,10 +12,16 @@ from b2aiprep.prepare.dataset import BIDSDataset
 _LOGGER = logging.getLogger(__name__)
 
 
-def _note_software_versions(features: t.Dict[str, t.Any], software_versions: t.Optional[t.Set[str]]) -> None:
-    """Add the senselab version a feature file records (``"unknown"`` for files that predate the record)."""
-    if software_versions is not None:
-        software_versions.add(str((features.get("software_versions") or {}).get("senselab", "unknown")))
+def _note_software_versions(
+    features: t.Dict[str, t.Any], software_versions: t.Optional[t.Set[str]], group: str
+) -> None:
+    """Add the senselab version(s) that computed *group* in a feature file: its ``groups`` entry, else the file's
+    ``senselab``, else ``"unknown"`` for files that predate the record."""
+    if software_versions is None:
+        return
+    record = features.get("software_versions") or {}
+    version = (record.get("groups") or {}).get(group, record.get("senselab", "unknown"))
+    software_versions.update(str(v) for v in (version if isinstance(version, list) else [version]))
 
 
 def spectrogram_generator(
@@ -39,7 +45,7 @@ def spectrogram_generator(
         pt_file = wav_path.parent / f"{wav_path.stem}_features.pt"
         device = 'cpu' # not checking for cuda because optimization would be minimal if any
         features = torch.load(pt_file, weights_only=False, map_location=torch.device(device))
-        _note_software_versions(features, software_versions)
+        _note_software_versions(features, software_versions, "torchaudio")
 
         output["participant_id"] = BIDSDataset._extract_participant_id_from_path(wav_path)  # skip "sub-" prefix
         output["session_id"] = BIDSDataset._extract_session_id_from_path(wav_path)  # skip "ses-" prefix
@@ -148,7 +154,7 @@ def feature_extraction_generator(
         pt_file = wav_path.parent / f"{wav_path.stem}_features.pt"
         device = 'cpu' # not checking for cuda because optimization would be minimal if any
         features = torch.load(pt_file, weights_only=False, map_location=torch.device(device))
-        _note_software_versions(features, software_versions)
+        _note_software_versions(features, software_versions, feature_class or feature_name)
 
         output["participant_id"] = BIDSDataset._extract_participant_id_from_path(wav_path)  # skip "sub-" prefix
         output["session_id"] = BIDSDataset._extract_session_id_from_path(wav_path)  # skip "ses-" prefix

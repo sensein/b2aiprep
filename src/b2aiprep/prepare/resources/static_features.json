@@ -148,6 +148,6 @@
     "stoi": {"description": "Short-Time Objective Intelligibility over the whole recording, read in one pass as in v4.0.0."},
     "pesq": {"description": "Wideband Perceptual Estimation of Speech Quality (PESQ) over the whole recording, read in one pass as in v4.0.0."},
     "si_sdr": {"description": "Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) over the whole recording, read in one pass as in v4.0.0."},
-    "span_s": {"description": "Length of the audio span SQUIM read, in seconds."},
-    "windows_n": {"description": "Number of windows SQUIM read: 1, the whole recording in one pass."}
+    "span_s": {"description": "Length of the audio span SQUIM read, in seconds; empty for values computed before senselab 1.4."},
+    "windows_n": {"description": "Number of windows SQUIM read: 1, the whole recording in one pass; empty for values computed before senselab 1.4."}
 }

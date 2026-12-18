@@ -160,7 +160,43 @@ def test_extract_single(setup_temp_files):
     assert os.path.exists(save_to), ".pt file was not generated"
     import importlib.metadata
     versions = torch.load(save_to, weights_only=False)["software_versions"]
-    assert versions == {name: importlib.metadata.version(name) for name in ("b2aiprep", "senselab")}
+    installed = {name: importlib.metadata.version(name) for name in ("b2aiprep", "senselab")}
+    assert {k: versions[k] for k in installed} == installed
+    assert versions["groups"] and set(versions["groups"].values()) == {installed["senselab"]}
+
+
+def test_software_versions_record_keeps_the_versions_of_carried_over_groups():
+    """An --update run labels only what it computed with today's senselab; carried-over groups keep theirs."""
+    from b2aiprep.prepare.prepare import software_versions_record
+
+    versions = {"b2aiprep": "4.1.0", "senselab": "1.4.0a15"}
+    old_sparc, old_praat, new_squim, new_praat = {"ema": 1}, {"f0": 1}, {"stoi": 0.9}, {"cpp": 2}
+    final = {"sparc": old_sparc, "torchaudio_squim": new_squim, "praat_parselmouth": {**old_praat, **new_praat}}
+    extracted = {"torchaudio_squim": new_squim, "praat_parselmouth": new_praat}
+
+    fresh = software_versions_record(versions, final, final, None)
+    assert set(fresh["groups"].values()) == {"1.4.0a15"}
+
+    v40 = software_versions_record(versions, final, extracted, {})  # a file from before the record existed
+    assert v40["groups"] == {"sparc": "unknown", "torchaudio_squim": "1.4.0a15",
+                             "praat_parselmouth": ["1.4.0a15", "unknown"]}
+
+    recorded = {"senselab": "1.4.0a14", "groups": {"sparc": "1.3.0"}}
+    later = software_versions_record(versions, final, extracted, recorded)
+    assert later["groups"]["sparc"] == "1.3.0"
+    assert later["groups"]["praat_parselmouth"] == ["1.4.0a14", "1.4.0a15"]
+    assert later["b2aiprep"] == "4.1.0" and later["senselab"] == "1.4.0a15"
+
+
+def test_squim_is_windowed():
+    """Stored SQUIM is recomputed on --update only when it is a median over several windows."""
+    from b2aiprep.prepare.prepare import squim_is_windowed
+
+    assert squim_is_windowed({"stoi": 0.9, "windows_n": 3})
+    assert not squim_is_windowed({"stoi": 0.9, "windows_n": 1})
+    assert not squim_is_windowed({"stoi": 0.9})  # v4.0.0 files: one pass, no windows_n
+    assert not squim_is_windowed({"stoi": float("nan"), "windows_n": 0})
+    assert not squim_is_windowed(None)
 
 
 def test_extract_single_reads_squim_in_one_pass(setup_temp_files, monkeypatch):

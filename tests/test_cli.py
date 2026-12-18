@@ -268,8 +268,14 @@ def setup_bids_structure():
                 "periodicity": torch.randn(100,1),
                 "pitch_stats": torch.randn(2),
                 "pitch": torch.randn(100,1)
-            }
-
+            },
+            # senselab 1.4's SQUIM keys, with the per-window list that must stay out of static_features.tsv
+            "torchaudio_squim": {"stoi": 0.95, "pesq": 3.1, "si_sdr": 17.0, "span_s": 12.5, "windows_n": 1,
+                                 "windows": [{"start_s": 0.0, "end_s": 12.5, "stoi": 0.95}]},
+            # per-group versions, as an --update run that kept SPARC from an earlier release writes them
+            "software_versions": {"b2aiprep": "4.1.0", "senselab": "1.4.0a15",
+                                  "groups": {"torchaudio": "1.4.0a15", "ppgs": "1.4.0a15", "sparc": "1.3.0",
+                                             "torchaudio_squim": "1.4.0a15"}},
         }
         torch.save(dummy_features, feature_file)
 
@@ -570,10 +576,13 @@ def test_create_bundled_dataset_cli(setup_bids_structure):
             assert len(tensors) == 1, path.name
             declared = tensors[0]["extras"]["tensor"]["dtype"]
             assert _leaf_dtype(pq.read_schema(path).field(tensors[0]["name"]).type) == declared, path.name
-            assert "senselab_version" in tensors[0]["extras"]["tensor"]["provenance"], path.name
+            # each parquet names the senselab version of the group it was read from (see the fixture)
+            expected = "1.3.0" if path.stem.startswith("sparc") else "1.4.0a15"
+            assert tensors[0]["extras"]["tensor"]["provenance"]["senselab_version"] == expected, path.name
         static = Path(outdir) / "features" / "static_features.tsv"
-        if static.exists():
-            assert "windows" not in pd.read_csv(static, sep="\t", nrows=1).columns
+        columns = pd.read_csv(static, sep="\t", nrows=1).columns
+        assert "windows" not in columns
+        assert {"stoi", "span_s", "windows_n"} <= set(columns)
 
 
 def _leaf_dtype(arrow_type):
