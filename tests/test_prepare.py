@@ -268,3 +268,19 @@ def test_extract_features_timing(benchmark, caplog, bids_files_path):
     _logger.info(str(result))
     assert result is not None, "Benchmark failed"
     assert len(result["features"]) > 0, "No features extracted"
+
+
+def test_has_nan_looks_into_nested_feature_values():
+    """SQUIM's per-window list made the feature validator raise; it must find NaN inside it instead."""
+    import numpy as np
+    import torch
+
+    from b2aiprep.prepare.prepare import _has_nan
+
+    squim = {"stoi": 0.9, "pesq": 2.1, "windows": [{"start_s": 0.0, "end_s": 10.0, "stoi": 0.9}], "windows_n": 1}
+    assert not _has_nan(squim)
+    squim["windows"][0]["stoi"] = float("nan")
+    assert _has_nan(squim)
+    assert _has_nan({"f0": np.float32("nan")})
+    assert _has_nan({"emb": torch.tensor([1.0, float("nan")])})
+    assert not _has_nan({"label": "speech", "n": 3, "missing": None, "ids": torch.tensor([1, 2])})

@@ -602,6 +602,25 @@ def extract_features_workflow(
     return extract_task
     
 
+def _has_nan(value) -> bool:
+    """True if any number inside ``value`` is NaN, looking into nested dicts and lists.
+
+    Feature dicts are not flat: since senselab 1.4.0a11 ``torchaudio_squim`` also carries ``windows``, a list of
+    per-window dicts, which ``torch.tensor`` cannot convert. Strings and None carry no number and count as no NaN.
+    """
+    if isinstance(value, dict):
+        return any(_has_nan(v) for v in value.values())
+    if isinstance(value, torch.Tensor):
+        return bool(value.is_floating_point() and torch.isnan(value).any().item())
+    if isinstance(value, np.ndarray):
+        return bool(np.issubdtype(value.dtype, np.floating) and np.isnan(value).any())
+    if isinstance(value, (list, tuple)):
+        return any(_has_nan(v) for v in value)
+    if isinstance(value, (float, np.floating)):
+        return bool(np.isnan(value))
+    return False
+
+
 def validate_bids_audio_features(bids_dir_path: Path, report_path: Path = None):
     """Validate the audio features of a BIDS dataset.
 
@@ -644,10 +663,8 @@ def validate_bids_audio_features(bids_dir_path: Path, report_path: Path = None):
                 if feature is None:
                     feature_list.append(audio_path)
                 elif isinstance(feature, dict):
-                    for key, val in feature.items():
-                        if torch.isnan(torch.tensor(val)).any().item():
-                            feature_list.append(audio_path)
-                            break
+                    if _has_nan(feature):
+                        feature_list.append(audio_path)
                 elif isinstance(feature, torch.Tensor):
                     if torch.isnan(feature).any().item():
                         feature_list.append(audio_path)
