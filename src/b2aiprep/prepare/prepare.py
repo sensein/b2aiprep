@@ -38,6 +38,7 @@ Functions:
 from collections import Counter
 import json
 import logging
+import importlib.metadata
 import os
 import traceback
 from pathlib import Path
@@ -124,6 +125,59 @@ def transcription_language(wav_path: str | os.PathLike) -> str:
     return str(language).split("-")[0].strip().lower()
 
 
+# SQUIM settings for senselab's extract_features_from_audios. window_s=None reads each recording in one pass, as
+# the v4.0.0 release did (senselab 1.3), rather than senselab 1.4's default median over 10 s windows.
+SQUIM_SETTINGS: dict[str, t.Any] = {"window_s": None}
+
+# The feature groups a .pt file holds; each records the senselab version that computed it.
+FEATURE_GROUPS = ("opensmile", "praat_parselmouth", "torchaudio", "torchaudio_squim", "sparc", "ppgs")
+
+
+def installed_versions() -> dict[str, str]:
+    """The installed b2aiprep and senselab versions, ``"unknown"`` for one that is not installed."""
+    versions = {}
+    for name in ("b2aiprep", "senselab"):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = "unknown"
+    return versions
+
+
+def software_versions_record(
+    versions: dict[str, str],
+    final: dict[str, t.Any],
+    extracted: dict[str, t.Any],
+    previous: Optional[dict[str, t.Any]],
+) -> dict[str, t.Any]:
+    """The ``software_versions`` entry of a .pt file: this run's versions plus, under ``groups``, the senselab
+    version that computed each feature group.
+
+    *final* is what is saved, *extracted* what this run computed and *previous* the record of the file this run
+    updated (None when nothing was carried over). A group carried over keeps its earlier version (the file's
+    ``senselab``, or ``"unknown"`` if it predates the record); Praat values merged from both runs record both.
+    """
+    current = versions["senselab"]
+    groups: dict[str, t.Any] = {}
+    for group in FEATURE_GROUPS:
+        if group not in final:
+            continue
+        if previous is None or final[group] is extracted.get(group):
+            groups[group] = current
+            continue
+        before = str((previous.get("groups") or {}).get(group, previous.get("senselab", "unknown")))
+        if group == "praat_parselmouth" and extracted.get(group) and before != current:
+            groups[group] = sorted({before, current})
+        else:
+            groups[group] = before
+    return {**versions, "groups": groups}
+
+
+def squim_is_windowed(squim: t.Any) -> bool:
+    """True for SQUIM stored as a median over several windows (senselab 1.4's default), not one pass."""
+    return isinstance(squim, dict) and int(squim.get("windows_n", 1) or 0) > 1
+
+
 def extract_single(
     wav_path: str | os.PathLike,
     transcription_model_size: str,
@@ -152,6 +206,7 @@ def extract_single(
     _logger.info(f"Saving to {save_to} and does it exist {save_to.exists()}")
     _logger.info(f"Working on audio {wav_path}")
 
+    versions = installed_versions()  # before the expensive work, so a missing package fails nothing
     preloaded_pt = {}
     if save_to.exists() and not overwrite:
         if not update:
@@ -190,7 +245,7 @@ def extract_single(
     is_speech_task = any(normalize_task_label(v) in _normalized_stem for v in SPEECH_TASKS)
 
     opensmile = True
-    torchaudio_squim = True
+    torchaudio_squim: bool | dict[str, t.Any] = dict(SQUIM_SETTINGS)
     sparc = True
     ppgs = True
     parsel_mouth_config = {
@@ -257,7 +312,7 @@ def extract_single(
             spectrogram = preloaded_pt["torchaudio"]["spectrogram"]
             if spectrogram.shape[0] == SPECTROGRAM_SHAPE:
                 torch_config = False
-        if "torchaudio_squim" in preloaded_pt:
+        if "torchaudio_squim" in preloaded_pt and not squim_is_windowed(preloaded_pt["torchaudio_squim"]):
             torchaudio_squim = False
         if "sparc" in preloaded_pt:
             sparc = False
@@ -281,9 +336,14 @@ def extract_single(
     _logger.info(f"Execution time extract_features: {execution_time} seconds")
 
 
-    if update and not overwrite:
-        # if squim was not in previous release
-        if "torchaudio_squim" not in preloaded_pt and "torchaudio_squim" in features :
+    extracted = features
+    carried_over = update and not overwrite
+    previous_versions = dict(preloaded_pt.get("software_versions") or {}) if carried_over else None
+    if carried_over:
+        # SQUIM missing from the earlier file, or stored as windowed medians, is replaced by this run's one-pass reading
+        if "torchaudio_squim" in features and (
+            "torchaudio_squim" not in preloaded_pt or squim_is_windowed(preloaded_pt["torchaudio_squim"])
+        ):
             preloaded_pt["torchaudio_squim"] = features["torchaudio_squim"]
         if "opensmile" not in preloaded_pt and "opensmile" in features:
             preloaded_pt["opensmile"] = features["opensmile"]
@@ -305,6 +365,9 @@ def extract_single(
             preloaded_pt["praat_parselmouth"] = {
                 **preloaded_pt["praat_parselmouth"], **features["praat_parselmouth"]}
         features = preloaded_pt
+
+    # Which software computed each feature group, so a bundle's sidecars can say so (read at bundle time).
+    features["software_versions"] = software_versions_record(versions, features, extracted, previous_versions)
 
     if not update:
         features["parselmouth_config"] = parsel_mouth_config
