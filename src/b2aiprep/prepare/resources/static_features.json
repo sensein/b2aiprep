@@ -145,9 +145,9 @@
     "apq5_shimmer": {"description": "Five-point Amplitude Perturbation Quotient, the average absolute difference between the amplitude of a period and the average of the amplitudes of it and its four closest neighbours, divided by the average amplitude."},
     "apq11_shimmer": {"description": "The 11-point Amplitude Perturbation Quotient, the average absolute difference between the amplitude of a period and the average of the amplitudes of it and its ten closest neighbours, divided by the average amplitude."},
     "dda_shimmer": {"description": "Average absolute difference between consecutive differences between the amplitudes of consecutive periods."},
-    "stoi": {"description": "Short-Time Objective Intelligibility, median over 10 s windows."},
-    "pesq": {"description": "Wideband Perceptual Estimation of Speech Quality (PESQ), median over 10 s windows."},
-    "si_sdr": {"description": "Scale-Invariant Signal-to-Distortion Ratio (SI-SDR), median over 10 s windows."},
+    "stoi": {"description": "Short-Time Objective Intelligibility over the whole recording, read in one pass as in v4.0.0."},
+    "pesq": {"description": "Wideband Perceptual Estimation of Speech Quality (PESQ) over the whole recording, read in one pass as in v4.0.0."},
+    "si_sdr": {"description": "Scale-Invariant Signal-to-Distortion Ratio (SI-SDR) over the whole recording, read in one pass as in v4.0.0."},
     "span_s": {"description": "Length of the audio span SQUIM read, in seconds."},
-    "windows_n": {"description": "Number of 10 s windows SQUIM read."}
+    "windows_n": {"description": "Number of windows SQUIM read: 1, the whole recording in one pass."}
 }

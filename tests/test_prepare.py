@@ -163,6 +163,27 @@ def test_extract_single(setup_temp_files):
     assert versions == {name: importlib.metadata.version(name) for name in ("b2aiprep", "senselab")}
 
 
+def test_extract_single_reads_squim_in_one_pass(setup_temp_files, monkeypatch):
+    """SQUIM runs over the whole recording, as in v4.0.0, not over senselab 1.4's 10 s windows."""
+    import b2aiprep.prepare.prepare as prepare_module
+
+    class _Captured(Exception):
+        pass
+
+    seen = {}
+
+    def fake_extract(**kwargs):
+        seen.update(kwargs)
+        raise _Captured
+
+    monkeypatch.setattr(prepare_module, "extract_features_from_audios", fake_extract)
+    _, audio_dir, _, _ = setup_temp_files
+    with pytest.raises(_Captured):
+        extract_single(wav_path=os.path.join(audio_dir, "sample.wav"), transcription_model_size="tiny",
+                       with_sensitive=False, update=False, overwrite=True)
+    assert seen["torchaudio_squim"] == {"window_s": None}
+
+
 def test_wav_to_features(setup_temp_files):
     redcap_csv_path, audio_dir, bids_dir_path, tar_file_path = setup_temp_files
 

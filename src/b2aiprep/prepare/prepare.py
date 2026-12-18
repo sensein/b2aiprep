@@ -125,6 +125,11 @@ def transcription_language(wav_path: str | os.PathLike) -> str:
     return str(language).split("-")[0].strip().lower()
 
 
+# SQUIM settings for senselab's extract_features_from_audios. window_s=None reads each recording in one pass, as
+# the v4.0.0 release did (senselab 1.3), rather than senselab 1.4's default median over 10 s windows.
+SQUIM_SETTINGS: dict[str, t.Any] = {"window_s": None}
+
+
 def extract_single(
     wav_path: str | os.PathLike,
     transcription_model_size: str,
@@ -191,7 +196,7 @@ def extract_single(
     is_speech_task = any(normalize_task_label(v) in _normalized_stem for v in SPEECH_TASKS)
 
     opensmile = True
-    torchaudio_squim = True
+    torchaudio_squim: bool | dict[str, t.Any] = dict(SQUIM_SETTINGS)
     sparc = True
     ppgs = True
     parsel_mouth_config = {
