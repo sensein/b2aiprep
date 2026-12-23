@@ -313,6 +313,31 @@ def _remove_sensitive_features_from_feature_payload(
             for key in keys_to_remove:
                 grouped_payload.pop(key, None)
 
+def _index_source_audio(audiodir: t.Union[str, Path]) -> t.Dict[str, Path]:
+    """Map each recording UUID to the .wav under ``audiodir`` named with it.
+
+    Hidden files and folders below ``audiodir`` are skipped: macOS copies a ``._<name>`` file
+    with no audio next to each real one.
+    """
+    audio_files_by_recording: t.Dict[str, Path] = {}
+    if not Path(audiodir).exists():
+        return audio_files_by_recording
+    p_uuid = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+    for audio_file in sorted(Path(audiodir).rglob("*.wav")):
+        if any(part.startswith(".") for part in audio_file.relative_to(audiodir).parts):
+            continue
+        match = p_uuid.search(audio_file.stem)
+        if not match:
+            continue
+        uuid = match.group(0)
+        if uuid in audio_files_by_recording:
+            _LOGGER.warning(
+                f"Multiple audio files found for recording UUID {uuid}: "
+                f"{audio_files_by_recording[uuid]} and {audio_file}. Keeping {audio_file}."
+            )
+        audio_files_by_recording[uuid] = audio_file
+    return audio_files_by_recording
+
 def _copy_audio_files_parallel(copy_tasks: t.List[t.Tuple[Path, Path]], max_workers: int = 16, sanitize_audio_format: bool = False):
     """Copy audio files in parallel using ThreadPoolExecutor.
     
@@ -516,32 +541,10 @@ class BIDSDataset:
                     task["recordings"] = recordings_by_task.get(task["acoustic_task_id"], [])
 
         # Output participant data to FHIR format
-        audio_files: t.List[Path] = []
-        if audiodir is not None and Path(audiodir).exists():
-            audio_files = list(Path(audiodir).rglob("*.wav"))
-        
         audio_mappings_path = files("b2aiprep.prepare.resources").joinpath("audio_task_descriptions.json")
         with open(audio_mappings_path, 'r') as file_object:
             audio_descriptor_dict = json.load(file_object, object_pairs_hook=OrderedDict)
-        # create an index of recording_id: audio_file for later use
-        # ASSUMES that audio files are named with the recording_id in the filename
-        # we use a defensive regex to grab uuid-like IDs from the stem just in case
-        p_uuid = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
-        audio_files_by_recording: t.Optional[t.Dict[str, Path]] = None
-        if audiodir is not None:
-            audio_files_by_recording = {}
-        for audio_file in audio_files:
-            match = p_uuid.search(audio_file.stem)
-            if not match:
-                continue
-            uuid = match.group(0)
-            if uuid in audio_files_by_recording:
-                _LOGGER.warning(
-                    f"Multiple audio files found for recording UUID {uuid}: "
-                    f"{audio_files_by_recording[uuid]} and {audio_file}. "
-                    "Only the last one will be retained."
-                )
-            audio_files_by_recording[uuid] = audio_file
+        audio_files_by_recording = _index_source_audio(audiodir)
 
         participants_with_audio = set()
         all_sidecars: t.Dict[str, t.Dict[str, t.Any]] = {}

@@ -14,7 +14,7 @@ from conftest import WAV_BYTES
 
 from b2aiprep.prepare.bids import get_audio_paths, get_paths, validate_bids_folder_audios
 from b2aiprep.prepare.constants import AUDIO_TASKS, RepeatInstrument
-from b2aiprep.prepare.dataset import BIDSDataset
+from b2aiprep.prepare.dataset import BIDSDataset, _index_source_audio
 from b2aiprep.prepare.redcap import RedCapDataset
 
 
@@ -2227,3 +2227,30 @@ def test_state_province_prefers_the_stated_value_then_the_postal_code(caplog):
         out = BIDSDataset._add_state_province(df)
     assert _na(out.state_province_standardized) == ["MA", "NY", "QC", "Unknown", "NJ", None]  # e: the stated NJ wins
     assert "1 form(s) whose postal code and stated state/province disagree (the stated value is used): e" in caplog.text
+
+
+_UUID = "00b5315e-c4fa-4e72-8631-b72ae4236eb7"
+
+
+def test_index_source_audio_skips_appledouble_files(tmp_path):
+    """A macOS ._<name> file holds no audio and must not stand in for the recording."""
+    audiodir = tmp_path / ".cache" / "production"  # a hidden parent above audiodir is fine
+    site = audiodir / "USF"
+    site.mkdir(parents=True)
+    (site / f"._{_UUID}.wav").write_bytes(b"\x00\x05\x16\x07" + b"\x00" * 4092)
+    assert _index_source_audio(audiodir) == {}
+    (audiodir / ".Trashes").mkdir()
+    (audiodir / ".Trashes" / f"{_UUID}.wav").write_bytes(WAV_BYTES)
+    assert _index_source_audio(audiodir) == {}
+    real = site / f"{_UUID}.wav"
+    real.write_bytes(WAV_BYTES)
+    assert _index_source_audio(audiodir) == {_UUID: real}
+
+
+def test_index_source_audio_keeps_the_last_duplicate_in_sorted_order(tmp_path, caplog):
+    for site in ("USF", "WCM"):
+        (tmp_path / site).mkdir()
+        (tmp_path / site / f"{_UUID}.wav").write_bytes(WAV_BYTES)
+    with caplog.at_level(logging.WARNING):
+        assert _index_source_audio(tmp_path) == {_UUID: tmp_path / "WCM" / f"{_UUID}.wav"}
+    assert "Multiple audio files found" in caplog.text
