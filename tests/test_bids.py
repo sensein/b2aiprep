@@ -2232,7 +2232,7 @@ def test_state_province_prefers_the_stated_value_then_the_postal_code(caplog):
 _UUID = "00b5315e-c4fa-4e72-8631-b72ae4236eb7"
 
 
-def test_index_source_audio_skips_appledouble_files(tmp_path):
+def test_index_source_audio_skips_appledouble_files(tmp_path, caplog):
     """A macOS ._<name> file holds no audio and must not stand in for the recording."""
     audiodir = tmp_path / ".cache" / "production"  # a hidden parent above audiodir is fine
     site = audiodir / "USF"
@@ -2244,7 +2244,9 @@ def test_index_source_audio_skips_appledouble_files(tmp_path):
     assert _index_source_audio(audiodir) == {}
     real = site / f"{_UUID}.wav"
     real.write_bytes(WAV_BYTES)
-    assert _index_source_audio(audiodir) == {_UUID: real}
+    with caplog.at_level(logging.INFO):
+        assert _index_source_audio(audiodir) == {_UUID: real}
+    assert "Skipped 2 hidden .wav file(s)" in caplog.text
 
 
 def test_index_source_audio_keeps_the_last_duplicate_in_sorted_order(tmp_path, caplog):

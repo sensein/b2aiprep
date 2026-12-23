@@ -323,8 +323,10 @@ def _index_source_audio(audiodir: t.Union[str, Path]) -> t.Dict[str, Path]:
     if not Path(audiodir).exists():
         return audio_files_by_recording
     p_uuid = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+    hidden: t.List[Path] = []
     for audio_file in sorted(Path(audiodir).rglob("*.wav")):
         if any(part.startswith(".") for part in audio_file.relative_to(audiodir).parts):
+            hidden.append(audio_file)
             continue
         match = p_uuid.search(audio_file.stem)
         if not match:
@@ -336,6 +338,8 @@ def _index_source_audio(audiodir: t.Union[str, Path]) -> t.Dict[str, Path]:
                 f"{audio_files_by_recording[uuid]} and {audio_file}. Keeping {audio_file}."
             )
         audio_files_by_recording[uuid] = audio_file
+    if hidden:
+        _LOGGER.info("Skipped %d hidden .wav file(s) under %s, e.g. %s", len(hidden), audiodir, hidden[0])
     return audio_files_by_recording
 
 def _copy_audio_files_parallel(copy_tasks: t.List[t.Tuple[Path, Path]], max_workers: int = 16, sanitize_audio_format: bool = False):
